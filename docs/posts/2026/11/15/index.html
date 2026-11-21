@@ -315,7 +315,7 @@ window.Quarto = {
 
 
 
-<div id="imports" class="cell" data-execution_count="15">
+<div id="imports" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
@@ -336,11 +336,11 @@ window.Quarto = {
 <p>Soto Sánchez JE, T Weyrich, A Medeiros e Sá, and LH de Figueiredo. 2021. <a href="https://chequesoto.info/docs/sotosanchez2021integer.pdf">An integer representation for periodic tilings of the plane by regular polygons</a>. <em>Computers &amp; Graphics</em> <strong>95</strong> 69-80. doi: <a href="https://doi.org/10.1016/j.cag.2021.01.007">10.1016/j.cag.2021.01.007</a>.</p>
 </blockquote>
 <p>The approach has a <a href="https://chequesoto.info/tiling/">reference implementation in Javascript</a><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>, which I had to trans-code into Python<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> for use in <code>weavingspace</code>. The net result is that the experimental branch of <code>weavingspace</code> now offers 1500 or so regular tilings, should anyone ever want to use them.<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></p>
-<p>In this post, I am here to share my (admittedly niche) enthusiasm about this approach, along with some relevant code. It’s a real lesson in how the right representation can make a challenging programming problem much simpler. The code included below is lightly modified from the <a href="https://github.com/DOSull/weavingspace/blob/324ee162b865cc3094745a5e4139e3382c60dfb3/examples/regular-tilings.ipynb">reasonably well commented code in <strong>this notebook</strong></a> in the experimental branch of <code>weavingspace</code>. Also included there, and my own contribution is generation of the corresponding dual tilings.</p>
+<p>In this post, I am here to share my (admittedly niche) enthusiasm about this approach, along with some relevant code. It’s a real lesson in how the right representation can make a challenging programming problem much simpler. The code included below is lightly modified from the <a href="https://github.com/DOSull/weavingspace/blob/324ee162b865cc3094745a5e4139e3382c60dfb3/examples/regular-tilings.ipynb">reasonably well commented code in <strong>this notebook</strong></a> in the experimental branch of <code>weavingspace</code>. Also included there (and my own contribution) is generation of the corresponding dual tilings.</p>
 <section id="before-we-start" class="level3">
 <h3 class="anchored" data-anchor-id="before-we-start">Before we start…</h3>
-<p>A couple of convenience functions for element-wise summing and multiplying vectors, along with functions to generate points, lines, and polygons for illustrative purposes along the way. It’s a bit of a sledgehammer using <code>shapely</code>, and <code>geopandas</code> here for handling points, lines, and polygons, but it saves a lot of faffing around setting the aspect ratios of plots and so forth.</p>
-<div id="useful-functions" class="cell" data-execution_count="16">
+<p>A couple of convenience functions for element-wise summing and multiplying vectors, along with functions to generate points, lines, and polygons for illustrative purposes along the way. It’s a bit of a sledgehammer using <code>shapely</code> and <code>geopandas</code> here for handling points, lines, and polygons, but it saves a lot of faffing around setting the aspect ratios of plots and so forth.</p>
+<div id="useful-functions" class="cell" data-execution_count="12">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> vsum(<span class="op">*</span>a):</span>
@@ -382,8 +382,8 @@ Figure&nbsp;1: An example tiling from the <a href="https://chequesoto.info/tilin
 <p>In spite of its complexity only 12 different tile edge orientations appear anywhere in this pattern. The pattern is dominated by edges parallel to the hexagonal tile edges, but six additional orientations appear in the blue squares that trace out the larger hexagonal structures. Further, because the tiling is edge-to-edge, all tile edges are the same length.</p>
 <p>This means that using only a set of unit vectors with orientations equally spaced at 30º intervals, we can trace out all the edges in this tiling. This turns out to be true for all tilings composed of these regular polygons.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a></p>
 <p>Furthermore, we can encode the 12 vectors as 4 element integer vectors, because we only need linear combinations of the first four vectors at 0º, 30º, 60º, and 90º to the positive <span class="math inline">\(x\)</span>-axis to generate any of the others.</p>
-<p>These ideas give rise to the code below, where we have the four base vectors stored in the <code>DX</code>and <code>DY</code> tuples, and the combinations of the first four vectors to yield any of the 12 directions encoded as 4-tuples in <code>BASE_COORDS</code>.</p>
-<div id="the-base-vectors" class="cell" data-execution_count="17">
+<p>These ideas give rise to the code below, where we have the four base vectors stored in the <code>DX</code>and <code>DY</code> tuples, and the combinations of these to yield any of the 12 directions encoded as integer 4-tuples in <code>BASE_COORDS</code>.</p>
+<div id="the-base-vectors" class="cell" data-execution_count="13">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>DX <span class="op">=</span> <span class="dv">1</span>, <span class="dv">3</span> <span class="op">**</span> <span class="fl">0.5</span> <span class="op">/</span> <span class="dv">2</span>,          <span class="fl">0.5</span>, <span class="dv">0</span></span>
@@ -391,7 +391,7 @@ Figure&nbsp;1: An example tiling from the <a href="https://chequesoto.info/tilin
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Coordinates of the twelve 30º spaced unit vectors expressed as combinations</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># of 0, 30, 60, and 90º unit vectors. The first four are a single instance each</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># of the four unit vectors. The other are linear combinations of these four.</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># of the four unit vectors. The others are linear combinations of these four.</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>BASE_COORDS <span class="op">=</span> [</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  ( <span class="dv">1</span>,  <span class="dv">0</span>,  <span class="dv">0</span>,  <span class="dv">0</span>), ( <span class="dv">0</span>,  <span class="dv">1</span>,  <span class="dv">0</span>,  <span class="dv">0</span>), ( <span class="dv">0</span>,  <span class="dv">0</span>,  <span class="dv">1</span>,  <span class="dv">0</span>),</span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  ( <span class="dv">0</span>,  <span class="dv">0</span>,  <span class="dv">0</span>,  <span class="dv">1</span>), (<span class="op">-</span><span class="dv">1</span>,  <span class="dv">0</span>,  <span class="dv">1</span>,  <span class="dv">0</span>), ( <span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>,  <span class="dv">0</span>,  <span class="dv">1</span>),</span>
@@ -401,7 +401,7 @@ Figure&nbsp;1: An example tiling from the <a href="https://chequesoto.info/tilin
 </details>
 </div>
 <p>And here are the resulting twelve unit vectors:</p>
-<div id="cell-fig-12-unit-vectors" class="cell" data-execution_count="18">
+<div id="cell-fig-12-unit-vectors" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>basis <span class="op">=</span> gpd.GeoSeries(</span>
@@ -422,7 +422,7 @@ Figure&nbsp;2: The 12 unit vectors
 </div>
 </div>
 <p>And, as an example of how they can be reduced to only combinations of the four vectors in the upper right quadrant, <code>BASE_COORDS[4]</code> being <code>(-1, 0, 1, 0)</code> tells us that the fifth unit vector, at 120º to the <span class="math inline">\(x\)</span>-axis, is formed by combining the inverse (<code>-1</code>) of the first unit vector parallel to the <span class="math inline">\(x\)</span>-axis, with the third unit (<code>1</code>) vector at 60º to the <span class="math inline">\(x\)</span>-axis, as illustrated by the dotted red line below.</p>
-<div id="cell-fig-two-unit-vectors-from-two-others" class="cell" data-execution_count="19">
+<div id="cell-fig-two-unit-vectors-from-two-others" class="cell" data-execution_count="15">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> basis.plot(lw <span class="op">=</span> <span class="fl">0.35</span>, color <span class="op">=</span> <span class="st">"k"</span>)</span>
@@ -449,14 +449,14 @@ Figure&nbsp;3: An example of a unit vector composed from two others.
 </section>
 <section id="representing-a-tiling" class="level2">
 <h2 class="anchored" data-anchor-id="representing-a-tiling">Representing a tiling</h2>
-<p>With this key idea in place, it turns out it is possible to capture all the information necessary to reproduce a tiling with two integer-valued 4-tuples representing the <em>translation vectors</em> of the tiling, along with a number of integer-value 4-tuples each representing a vertex of the tiling where three or more tiles meet.</p>
+<p>With this key idea in place, it turns out it is possible to capture all the information necessary to reproduce a tiling with two integer 4-tuples representing the <em>translation vectors</em> of the tiling, along with a number of integer 4-tuples each representing a vertex of the tiling where three or more tiles meet.</p>
 <p>The translation vectors define the repeating area of the tiling, in effect how the repeating unit is ‘copied and pasted’ across the space to produce a tiling of the plane.</p>
 <p>Because all the values involved are integers, as we’ll see below, all the steps necessary to generate a tiled pattern can be precisely calculated without concerns about floating point calculations.<a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> Floating point numbers only appear at the last step of the process when we convert integer 4-tuples to points in the two-dimensional plane for plotting purposes.</p>
 <p>In the sections below we work through the steps in the process.</p>
 <section id="an-example-tiling" class="level3">
 <h3 class="anchored" data-anchor-id="an-example-tiling">An example tiling</h3>
 <p>The values in the cell below represent a relatively simple tiling—which we will reconstruct—in a surprisingly minimal way. The tiling’s translation vectors are <code>t1</code> and <code>t2</code>, and its ‘seed’ vertices are listed in <code>seed</code>, both in the integer 4-tuple representation of described above.</p>
-<div id="fig-minimal-representation" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="25">
+<div id="fig-minimal-representation" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="16">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-minimal-representation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <details open="" class="code-fold">
@@ -475,8 +475,8 @@ Figure&nbsp;4
 </figcaption>
 </figure>
 </div>
-<p>The figure below shows the translation vectors, along with the eight vertices required to build the tiling, and also the repeating area defined by the translation vectors</p>
-<div id="cell-fig-basic-representation" class="cell" data-execution_count="27">
+<p>The figure below shows the translation vectors, along with the eight seed vertices required to build the tiling, and also the repeating area defined by the translation vectors</p>
+<div id="cell-fig-basic-representation" class="cell" data-execution_count="20">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>base_unit <span class="op">=</span> gpd.GeoSeries([get_polygon([</span>
@@ -507,7 +507,7 @@ Figure&nbsp;5: The translation vectors and vertices of a simple tiling.
 <section id="the-local-patch" class="level3">
 <h3 class="anchored" data-anchor-id="the-local-patch">The local ‘patch’</h3>
 <p>All the information required is not <em>directly</em> available in the seed vertices, because in a tiling those vertices are repeated at intervals, and some tiles are formed as a result of connections between vertices and their near neighbours in neighbouring repeating units. So we have to construct a local ‘patch’ by copying and pasting the vertices by the translation vectors. The function <code>get_patch()</code> below does the work, returning a patch of vertices as a <code>set</code>, from between <code>n0</code> and <code>n1</code> (inclusive) steps either side of the central set of vertices.</p>
-<div id="function-get-patch" class="cell" data-execution_count="22">
+<div id="function-get-patch" class="cell" data-execution_count="18">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_patch(vs, t1, t2, n0, n1):</span>
@@ -520,32 +520,44 @@ Figure&nbsp;5: The translation vectors and vertices of a simple tiling.
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> patch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>In fact, because we will occasionally encounter tilings where one of the seed vertices is at the diagonally opposite corner of the translation vector parallelogram, we need two larger sets of vertices. One here called <code>vertices</code> augments the seeds by a single ‘shell’ of neighbouring patches, while the <code>patch</code> set of vertices augments the collection one layer more. We can see the eight seeds in the the repeated pattern.</p>
-<div id="cell-fig-plot-patch" class="cell" data-execution_count="33">
+<p>In fact, because we will occasionally encounter tilings where one of the seed vertices is at the diagonally opposite corner of the translation vector parallelogram, we need two larger sets of vertices. One here called <code>vertices</code> augments the seeds by a single ‘shell’ of neighbouring patches, while the <code>patch</code> set of vertices augments the collection by one further shell. I have also included a grid so you can see the repeat pattern more easily.</p>
+<div id="cell-fig-plot-patch" class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>vertices <span class="op">=</span> get_patch(seed, t1, t2, <span class="dv">0</span>, <span class="dv">1</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>patch <span class="op">=</span> get_patch(seed, t1, t2, <span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> base_unit.plot(fc <span class="op">=</span> <span class="st">"#dddddd"</span>)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_line(t1)]).plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.75</span>)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_line(t2)]).plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.75</span>)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_point(v) <span class="cf">for</span> v <span class="kw">in</span> patch]) <span class="op">\</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"lightgrey"</span>, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_point(v) <span class="cf">for</span> v <span class="kw">in</span> vertices]) <span class="op">\</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"k"</span>, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_point(v) <span class="cf">for</span> v <span class="kw">in</span> seed]) <span class="op">\</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"r"</span>, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_tuple(xy, t1, t2):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> vsum(vprod(xy[<span class="dv">0</span>], t1), vprod(xy[<span class="dv">1</span>], t2))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>grid_lines <span class="op">=</span> []</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>grid_lines.extend([get_line(</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  get_tuple((<span class="dv">0</span>, <span class="dv">4</span>), t1, t2), get_tuple((x, <span class="op">-</span><span class="dv">1</span>), t1, t2))</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)])</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>grid_lines.extend([get_line(</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  get_tuple((<span class="dv">4</span>, <span class="dv">0</span>), t1, t2), get_tuple((<span class="op">-</span><span class="dv">1</span>, y), t1, t2))</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> y <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>)])</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> gpd.GeoSeries(grid_lines)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>vertices <span class="op">=</span> get_patch(seed, t1, t2, <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>patch <span class="op">=</span> get_patch(seed, t1, t2, <span class="op">-</span><span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> grid.plot(color <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.35</span>, ls <span class="op">=</span> <span class="st">":"</span>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>base_unit.plot(ax <span class="op">=</span> ax, fc <span class="op">=</span> <span class="st">"#dddddd"</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_line(t1)]).plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.75</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_line(t2)]).plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.75</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_point(v) <span class="cf">for</span> v <span class="kw">in</span> patch]) <span class="op">\</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>  .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"lightgrey"</span>, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_point(v) <span class="cf">for</span> v <span class="kw">in</span> vertices]) <span class="op">\</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"k"</span>, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_point(v) <span class="cf">for</span> v <span class="kw">in</span> seed]) <span class="op">\</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>  .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"r"</span>, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-plot-patch" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-plot-patch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-plot-patch-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;6: The seed vertices (red), one layer of additional vertices (black) and vertices in the wider patch context (grey)."><img src="index_files/figure-html/fig-plot-patch-output-1.png" class="img-fluid figure-img"></a>
+<a href="index_files/figure-html/fig-plot-patch-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;6: The seed vertices (red), one layer of additional vertices (black) and vertices in the wider patch context (light grey), with a grid showing the repeat intervals and grey fill the base unit of the tiling."><img src="index_files/figure-html/fig-plot-patch-output-1.png" class="img-fluid figure-img"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-plot-patch-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6: The seed vertices (red), one layer of additional vertices (black) and vertices in the wider patch context (grey).
+Figure&nbsp;6: The seed vertices (red), one layer of additional vertices (black) and vertices in the wider patch context (light grey), with a grid showing the repeat intervals and grey fill the base unit of the tiling.
 </figcaption>
 </figure>
 </div>
@@ -556,7 +568,7 @@ Figure&nbsp;6: The seed vertices (red), one layer of additional vertices (black)
 <h3 class="anchored" data-anchor-id="constructing-vertex-stars">Constructing vertex ‘stars’</h3>
 <p>Next, we check for each vertex in the <code>vertices</code> set if it has other vertices in the local patch that are neighbours along a tile edge. If two vertices are separated by one of the 12 unit vectors then they <em>must</em> be neighbours, since all edges in the tiling are one of those vectors, and we can do this test using only precise integer arithmetic.</p>
 <p>The function <code>get_star()</code> below iterates over all 12 unit vectors checking if when added to the vertex being tested they reach another vertex in the supplied patch. If so, the index position of the vector is appended to the ‘star’ (it will become clear why it’s call a star in a moment).</p>
-<div id="get-star" class="cell" data-execution_count="34">
+<div id="get-star" class="cell" data-execution_count="48">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_star(v, patch):</span>
@@ -569,21 +581,22 @@ Figure&nbsp;6: The seed vertices (red), one layer of additional vertices (black)
 </details>
 </div>
 <p>The figure below shows the combined ‘stars’ of all vertices, and highlights one of in red.</p>
-<div id="cell-fig-plot-stars" class="cell">
+<div id="cell-fig-plot-stars" class="cell" data-execution_count="49">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> base_unit.plot(fc <span class="op">=</span> <span class="st">"#dddddd"</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_point(v) <span class="cf">for</span> v <span class="kw">in</span> patch]) <span class="op">\</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"lightgrey"</span>, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>stars <span class="op">=</span> []</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, v <span class="kw">in</span> <span class="bu">enumerate</span>(vertices):</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  stars.append(get_star(v, patch))</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  color <span class="op">=</span> <span class="st">"r"</span> <span class="cf">if</span> i <span class="op">==</span> <span class="bu">len</span>(vertices) <span class="op">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="st">"k"</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  gpd.GeoSeries([get_point(v)]) <span class="op">\</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> color, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  gpd.GeoSeries([get_line(BASE_COORDS[i], v) <span class="cf">for</span> i <span class="kw">in</span> stars[<span class="op">-</span><span class="dv">1</span>]]) <span class="op">\</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> color, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  ax.set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> grid.plot(color <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.35</span>, ls <span class="op">=</span> <span class="st">":"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>base_unit.plot(ax <span class="op">=</span> ax, fc <span class="op">=</span> <span class="st">"#dddddd"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>gpd.GeoSeries([get_point(v) <span class="cf">for</span> v <span class="kw">in</span> patch]) <span class="op">\</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"lightgrey"</span>, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>stars <span class="op">=</span> []</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, v <span class="kw">in</span> <span class="bu">enumerate</span>(vertices):</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  stars.append(get_star(v, patch))</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  color <span class="op">=</span> <span class="st">"r"</span> <span class="cf">if</span> i <span class="op">==</span> <span class="bu">len</span>(vertices) <span class="op">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="st">"k"</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  gpd.GeoSeries([get_point(v)]) <span class="op">\</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> color, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  gpd.GeoSeries([get_line(BASE_COORDS[i], v) <span class="cf">for</span> i <span class="kw">in</span> stars[<span class="op">-</span><span class="dv">1</span>]]) <span class="op">\</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    .plot(ax <span class="op">=</span> ax, color <span class="op">=</span> color, markersize <span class="op">=</span> <span class="dv">12</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  ax.set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div id="fig-plot-stars" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -599,12 +612,12 @@ Figure&nbsp;7: The ‘stars’ of the extended set of vertices, with one highlig
 </div>
 </div>
 <p>Note that stars are stored only as integers, not complex vectors (showing only a few of them to save space):</p>
-<div id="7103cb2f" class="cell" data-execution_count="39">
+<div id="7103cb2f" class="cell" data-execution_count="50">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>stars[:<span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output cell-output-display" data-execution_count="39">
+<div class="cell-output cell-output-display" data-execution_count="50">
 <pre><code>[[2, 6, 8, 11], [1, 4, 8, 11], [2, 5, 7, 10], [1, 3, 5, 8, 10], [2, 6, 8, 11]]</code></pre>
 </div>
 </div>
@@ -613,7 +626,7 @@ Figure&nbsp;7: The ‘stars’ of the extended set of vertices, with one highlig
 <h3 class="anchored" data-anchor-id="constructing-tile-polygons-from-stars">Constructing tile polygons from stars</h3>
 <p>The sequence of gaps between the integers in each vertex star tells us the angle at that position, which in turn tells us which kind of polygon it is. A gap of 2 corresponds to 60º and hence a triangle, 3 is 90º hence a square, 4 is 120º hence a hexagon, and 5 is 150º hence a dodecagon.</p>
 <p>The <code>gap_to_n_sides()</code> function does this translation.</p>
-<div id="gap-to-n-sides" class="cell" data-execution_count="40">
+<div id="gap-to-n-sides" class="cell" data-execution_count="51">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gap_to_n_sides(gap):</span>
@@ -628,7 +641,7 @@ Figure&nbsp;7: The ‘stars’ of the extended set of vertices, with one highlig
 </div>
 <p>We’re almost there now.</p>
 <p>The functions in the cell below assemble a list of all the tiles (<code>faces</code>) at every vertex in the augmented set. Again, we don’t have to do any floating point calculations. Each face is a sequence of integer 4-tuples, only converted to floating point when we need to plot them.</p>
-<div id="cell-fig-all-star-tiles" class="cell" data-execution_count="41">
+<div id="cell-fig-all-star-tiles" class="cell" data-execution_count="52">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_face(v, heading, n_sides):</span>
@@ -675,7 +688,7 @@ Figure&nbsp;8: All the tiles at every star of the tiling with duplicates and til
 <h3 class="anchored" data-anchor-id="only-constructing-the-tiles-we-need">Only constructing the tiles we need</h3>
 <p>To resolve these issues, as we build the minimal set of tiles we check to see (i) if we’ve already generated the tile in question, and (ii) if its centroid lies inside the repeating area defined by the translation vectors.</p>
 <p>Taking the latter first, a couple more functions are required. This involves some simple matrix mathematics. I’ll spare you the details, but in essence we are checking if a given point lies in the space defined by any combination <span class="math inline">\(x\mathbf{t}_1 + y\mathbf{t}_2\)</span> such that both <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> are in the range 0 to 1.<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></p>
-<div id="change-base-and-is-in-parallelogram" class="cell" data-execution_count="42">
+<div id="change-base-and-is-in-parallelogram" class="cell" data-execution_count="53">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> change_base(a, t1, t2):</span>
@@ -692,7 +705,7 @@ Figure&nbsp;8: All the tiles at every star of the tiling with duplicates and til
 </div>
 <p>The other aspect to this step as set out in the cell below, that may seem a little odd, is that we keep track of already added tiles, by storing already added tile centroids <em>scaled by a factor of six</em>. This ensures that all tile centroids have integer coordinates, which makes checking and comparing them more reliable. We do have to remember that they have been scaled by six when checking if they fall in the translation vector parallelogram, but that’s easy enough to do.</p>
 <p>All this has been put together in the code cell below, where we loop over <code>vertices</code>, get the stars, get the polygons around the stars, and retain those polygons only if we haven’t already retained them <em>and</em> their centroid lies inside the translation vectors parallelogram.</p>
-<div id="28306b80" class="cell" data-execution_count="43">
+<div id="28306b80" class="cell" data-execution_count="54">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>tiles <span class="op">=</span> []</span>
@@ -711,7 +724,7 @@ Figure&nbsp;8: All the tiles at every star of the tiling with duplicates and til
 </details>
 </div>
 <p>And here’s the result.</p>
-<div id="7d850962" class="cell" data-execution_count="44">
+<div id="7d850962" class="cell" data-execution_count="55">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> base_unit.plot(fc <span class="op">=</span> <span class="st">"#dddddd"</span>)</span>
@@ -734,7 +747,7 @@ Figure&nbsp;8: All the tiles at every star of the tiling with duplicates and til
 <section id="using-all-this-to-make-tilings" class="level2">
 <h2 class="anchored" data-anchor-id="using-all-this-to-make-tilings">Using all this to make tilings</h2>
 <p>I’m doing all this to extend the range of tilings available in <code>weavingspace</code>, so it’s necessary for my purposes to convert this set of tiles to a <code>weavingspace.TileUnit</code>. Here’s how that works in practice (without getting into too much of the nitty-gritty).</p>
-<div id="cell-fig-weavingspace-33434" class="cell" data-execution_count="46">
+<div id="cell-fig-weavingspace-33434" class="cell" data-execution_count="56">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> wsp.TileUnit()</span>
