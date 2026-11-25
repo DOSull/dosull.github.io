@@ -9,7 +9,7 @@
 <link>https://geospatialstuff.com/blog.html</link>
 <atom:link href="https://geospatialstuff.com/blog.xml" rel="self" type="application/rss+xml"/>
 <description>All manner of geospatial stuff</description>
-<generator>quarto-1.8.27</generator>
+<generator>quarto-1.11.9</generator>
 <lastBuildDate>Sun, 15 Nov 2026 11:00:00 GMT</lastBuildDate>
 <item>
   <title>All the tilings</title>
@@ -183,7 +183,7 @@
   <category>geospatial</category>
   <guid>https://geospatialstuff.com/posts/2025/12/20/paparoa-track/</guid>
   <pubDate>Thu, 18 Dec 2025 11:00:00 GMT</pubDate>
-  <media:content url="https://geospatialstuff.com/posts/2025/12/20/paparoa-track/view-from-pororari.jpg" medium="image" type="image/jpeg"/>
+  <media:content url="https://geospatialstuff.com/posts/2025/12/20/paparoa-track/view-from-pororari.jpg" medium="image" type="image/jpeg" height="89" width="144"/>
 </item>
 <item>
   <title>30 Day Map Challenge 2025</title>

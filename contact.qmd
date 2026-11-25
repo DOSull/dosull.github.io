@@ -1,6 +1,6 @@
 ---
 title: "Contact"
-subtitle: "For more about any of these [[Email me](mailto:osullivan512-at-gmail-dot-com)]{style='color:firebrick;background-color:rgba(255,255,255,0.8);'}"
+subtitle: "For more about any of these [[Email me](mailto:david-at-geospatialstuff-dot-com)]{style='color:firebrick;background-color:rgba(255,255,255,0.8);'}"
 title-block-banner: true
 ---
 
