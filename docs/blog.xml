@@ -9,8 +9,22 @@
 <link>https://geospatialstuff.com/blog.html</link>
 <atom:link href="https://geospatialstuff.com/blog.xml" rel="self" type="application/rss+xml"/>
 <description>All manner of geospatial stuff</description>
-<generator>quarto-1.11.9</generator>
-<lastBuildDate>Sun, 15 Nov 2026 11:00:00 GMT</lastBuildDate>
+<generator>quarto-1.10.19</generator>
+<lastBuildDate>Thu, 03 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+  <title>Tiling polyominoes</title>
+  <dc:creator>David O&#39;Sullivan</dc:creator>
+  <link>https://geospatialstuff.com/posts/2026/12/04/</link>
+  <description><![CDATA[ Some neat coding tricks on the way to adding yet more options to weavingspace. ]]></description>
+  <category>python</category>
+  <category>tiling</category>
+  <category>weavingspace</category>
+  <category>tutorial</category>
+  <category>stuff</category>
+  <guid>https://geospatialstuff.com/posts/2026/12/04/</guid>
+  <pubDate>Thu, 03 Dec 2026 11:00:00 GMT</pubDate>
+  <media:content url="https://geospatialstuff.com/posts/2026/12/04/fig-example-polyominoes-output-1.png" medium="image" type="image/png" height="42" width="144"/>
+</item>
 <item>
   <title>All the tilings</title>
   <dc:creator>David O&#39;Sullivan</dc:creator>
@@ -183,7 +197,7 @@
   <category>geospatial</category>
   <guid>https://geospatialstuff.com/posts/2025/12/20/paparoa-track/</guid>
   <pubDate>Thu, 18 Dec 2025 11:00:00 GMT</pubDate>
-  <media:content url="https://geospatialstuff.com/posts/2025/12/20/paparoa-track/view-from-pororari.jpg" medium="image" type="image/jpeg" height="89" width="144"/>
+  <media:content url="https://geospatialstuff.com/posts/2025/12/20/paparoa-track/view-from-pororari.jpg" medium="image" type="image/jpeg"/>
 </item>
 <item>
   <title>30 Day Map Challenge 2025</title>
@@ -242,20 +256,6 @@
   <guid>https://geospatialstuff.com/posts/2025/11/03b/hachures-30-day-maps-2025-day-2/</guid>
   <pubDate>Sat, 01 Nov 2025 11:00:00 GMT</pubDate>
   <media:content url="https://geospatialstuff.com/posts/2025/11/03b/hachures-30-day-maps-2025-day-2/hachure-map.png" medium="image" type="image/png" height="222" width="144"/>
-</item>
-<item>
-  <title>GIS, a transformational approach</title>
-  <dc:creator>David O&#39;Sullivan</dc:creator>
-  <link>https://geospatialstuff.com/posts/2025/11/03a/gia-chapter-1B-part-4B/</link>
-  <description><![CDATA[ Eighth in a series of posts supporting Geographic Information Analysis ]]></description>
-  <category>geographic information analysis</category>
-  <category>transformational approach</category>
-  <category>geospatial</category>
-  <category>R</category>
-  <category>tutorial</category>
-  <category>30 day maps</category>
-  <guid>https://geospatialstuff.com/posts/2025/11/03a/gia-chapter-1B-part-4B/</guid>
-  <pubDate>Thu, 30 Oct 2025 11:00:00 GMT</pubDate>
 </item>
 </channel>
 </rss>

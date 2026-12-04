@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="David O’Sullivan">
+<meta name="dcterms.date" content="2026-12-04">
+<meta name="description" content="Some neat coding tricks on the way to adding yet more options to weavingspace.">
+
+<title>Tiling polyominoes – Geospatial Stuff</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../../">
+<link href="../../../..//images/gs-logo-corrected.png" rel="icon" type="image/png">
+<script src="../../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../../site_libs/quarto-html/quarto-syntax-highlighting-1738bcfee8ac8d9805727612dd3124b0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../../site_libs/bootstrap/bootstrap-9dd9cd593dfbe31f89ea911ccd6929de.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script defer="" src="https://cloud.umami.is/script.js" data-website-id="06075b90-0666-47f4-af54-6e7b8f59e570" data-domains="geospatialstuff.com,dosull.github.io"></script>
+<meta name="keywords" content="geospatial, R, python, simulation, cartography, visualization, spatial analysis, complexity, training">
+
+
+<link rel="stylesheet" href="../../../../styles.css">
+<meta property="og:title" content="Tiling polyominoes – Geospatial Stuff">
+<meta property="og:description" content="Some neat coding tricks on the way to adding yet more options to weavingspace.">
+<meta property="og:image" content="https://geospatialstuff.com/posts/2026/12/04/fig-example-polyominoes-output-1.png">
+<meta property="og:site_name" content="Geospatial Stuff">
+<meta property="og:image:height" content="190">
+<meta property="og:image:width" content="651">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../../../images/gs-logo-corrected.png" alt="" class="navbar-logo light-content">
+    <img src="../../../../images/gs-logo-corrected.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../../../index.html">
+    <span class="navbar-title">Geospatial Stuff</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../../portfolio.html"> 
+<span class="menu-text">Portfolio</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../../blog.html"> 
+<span class="menu-text">Posts</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../../contact.html"> 
+<span class="menu-text">Contact</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../../training.html"> 
+<span class="menu-text">Training</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-more" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">More</span>
+    </a>
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="nav-menu-more">    
+        <li>
+    <a class="dropdown-item" href="../../../../books.html">
+ <span class="dropdown-text">Books</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../../presentations.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../../../publications.html">
+ <span class="dropdown-text">Publications</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://geospatialstuff.com/computing-geographically" target="_blank"><i class="bi bi-box-arrow-up-right" role="img">
+</i> 
+ <span class="dropdown-text">Computing Geographically</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://geospatialstuff.com/pattern-and-process" target="_blank"><i class="bi bi-box-arrow-up-right" role="img">
+</i> 
+ <span class="dropdown-text">Spatial Simulation</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://geospatialstuff.com/30-day-maps-2023" target="_blank"><i class="bi bi-box-arrow-up-right" role="img">
+</i> 
+ <span class="dropdown-text">30 Day Map Challenge 2023&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/david-o-sullivan-1b8a901b7/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../../../blog.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Tiling polyominoes</h1>
+            <p class="subtitle lead">If you are coding in Python and not using <code>itertools</code> you aren’t doing it right</p>
+                  <div>
+        <div class="description">
+          Some neat coding tricks on the way to adding <em>yet more</em> options to <code>weavingspace</code>.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">python</div>
+                <div class="quarto-category">tiling</div>
+                <div class="quarto-category">weavingspace</div>
+                <div class="quarto-category">tutorial</div>
+                <div class="quarto-category">stuff</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>David O’Sullivan </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 4, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#some-context" id="toc-some-context" class="nav-link active" data-scroll-target="#some-context">Some context</a></li>
+  <li><a href="#polyominoes" id="toc-polyominoes" class="nav-link" data-scroll-target="#polyominoes">Polyominoes</a>
+  <ul class="collapse">
+  <li><a href="#making-a-polyomino" id="toc-making-a-polyomino" class="nav-link" data-scroll-target="#making-a-polyomino">Making a polyomino</a></li>
+  <li><a href="#figuring-out-if-a-polyomino-tiles" id="toc-figuring-out-if-a-polyomino-tiles" class="nav-link" data-scroll-target="#figuring-out-if-a-polyomino-tiles">Figuring out if a polyomino tiles</a></li>
+  </ul></li>
+  <li><a href="#a-working-solution" id="toc-a-working-solution" class="nav-link" data-scroll-target="#a-working-solution">A working solution</a>
+  <ul class="collapse">
+  <li><a href="#putting-most-of-it-all-together" id="toc-putting-most-of-it-all-together" class="nav-link" data-scroll-target="#putting-most-of-it-all-together">Putting (most of) it all together</a></li>
+  <li><a href="#getting-the-translation-vectors" id="toc-getting-the-translation-vectors" class="nav-link" data-scroll-target="#getting-the-translation-vectors">Getting the translation vectors</a></li>
+  </ul></li>
+  <li><a href="#tiling-polyominoes" id="toc-tiling-polyominoes" class="nav-link" data-scroll-target="#tiling-polyominoes">Tiling polyominoes</a></li>
+  <li><a href="#wait-a-minute-wasnt-this-about-colourings" id="toc-wait-a-minute-wasnt-this-about-colourings" class="nav-link" data-scroll-target="#wait-a-minute-wasnt-this-about-colourings">Wait a minute, wasn’t this about colourings?!</a></li>
+  <li><a href="#postscript-on-itertools" id="toc-postscript-on-itertools" class="nav-link" data-scroll-target="#postscript-on-itertools">Postscript: on <code>itertools</code></a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+
+
+<div id="imports" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>matplotlib inline</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> itertools</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shapely.geometry <span class="im">as</span> geom</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shapely.affinity <span class="im">as</span> affine</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> weavingspace <span class="im">import</span> TileUnit</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>letters <span class="op">=</span> <span class="st">"abcdefghiklmnopqrstuvwxyz"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>I’ve yet to start using AI to write code in earnest, although I will probably be making a start on that in the near future. The development of agentic coding has made me wonder about the value of posts like this that walk through how I’ve implemented some code to accomplish something geospatial, including code snippets, explanation, and related asides. Having said that, even if nobody else finds them useful, I find writing up an explanation of code I’ve written both a really useful way to lock in my understanding, and also helpful in the process of refining and cleaning things up. The posts also become useful additional documentation for the relevant</p>
+<p>Given fair warning that this post is little more than a glorified note-to-self, please read on!</p>
+<section id="some-context" class="level2">
+<h2 class="anchored" data-anchor-id="some-context">Some context</h2>
+<p>The <a href="https://github.com/DOSull/weavingspace"><code>weavingspace</code></a> module, which I’ve written over the last couple of years enables you to make tiled maps of multivariate data.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> These are a novel way to map several variables associated with geographical areas in a single thematic map view. We have a paper coming out soon in <em>Annals of the American Association of Geographers</em> (co-authored with <a href="https://geog.ubc.ca/profile/luke-bergmann/">Luke Bergmann</a>) which goes into more detail on the thinking behind the approach.</p>
+<p>As things stand a big chunk of the Python code underpinning this work is in a single source file <code>tiling_geometries.py</code> which runs to many hundreds of lines and is used to setup an array of <code>TileUnit</code> objects of different kinds that store the repeating tile elements and translation vectors of the tiled patterns the mapping process makes use of. Lots of that code is a bit repetitive. When it comes to <em>colourings</em> of regular square tilings, the code looks (roughly) like this:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _setup_square_colouring(unit):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">"""Set up colourings of a regular array of squares."""</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  s <span class="op">=</span> unit.spacing <span class="op">/</span> np.sqrt(unit.n)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">match</span> unit.n:</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    case ...:</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    case ...:</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="dv">5</span>:</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>      squares <span class="op">=</span> _get_square_colouring_squares([</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>               (<span class="dv">1</span>,<span class="dv">2</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        (<span class="dv">0</span>,<span class="dv">1</span>), (<span class="dv">1</span>,<span class="dv">1</span>), (<span class="dv">2</span>,<span class="dv">1</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>               (<span class="dv">1</span>,<span class="dv">0</span>)], s)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      _setup_vectors(unit, s, (<span class="dv">1</span>,<span class="dv">2</span>), (<span class="dv">2</span>,<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    case ...:</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> _:</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> <span class="st">"That number of colours is not an option."</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  unit.tiles <span class="op">=</span> gpd.GeoDataFrame(</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> {<span class="st">"tile_id"</span>: <span class="bu">list</span>(TILE_IDS)[:unit.n]},</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    crs <span class="op">=</span> unit.crs,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    geometry <span class="op">=</span> gpd.GeoSeries(squares))</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="va">None</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The function <code>_get_square_colouring_squares()</code> makes square polygons with the indicated offsets, scaled by a factor <code>s</code>. The current code gives us this tiling:</p>
+<div id="cell-fig-current-example-colouring" class="cell" data-fig-width="6" data-fig-height="6">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>unit <span class="op">=</span> TileUnit(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  tiling_type <span class="op">=</span> <span class="st">"square-colouring"</span>, n <span class="op">=</span> <span class="dv">5</span>).plot(</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> <span class="dv">2</span>, r_alpha <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    show_vectors <span class="op">=</span> <span class="va">True</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    show_ids <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    reg_prototile_edgecolour <span class="op">=</span> <span class="st">"w"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  ).set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-current-example-colouring" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-current-example-colouring-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-current-example-colouring-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: A 5-colouring of the square grid, as generated by the above code."><img src="index_files/figure-html/fig-current-example-colouring-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-current-example-colouring-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: A 5-colouring of the square grid, as generated by the above code.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>That might not seem too bad. A few lines of code for the 5-colouring, and it works fine. But there’s more to it than shown, with separate <code>case</code> statements for each of a range of requested numbers <code>n</code> of repeating elements in the pattern, each one individually hard-coded by hand. Although the code has been refined over time so that adding more options isn’t too difficult, it still requires sitting down with a notebook—preferably one with gridded pages—figuring out an arrangement of tiles, and (trickier) figuring out the translation vectors that enable that arrangement to tile the plane. And whatever arrangement of tiles I hard-code, you’re stuck with. There are, as we’ll see other possible arrangements of five squares than the one that I (in my wisdom) have hard-coded!</p>
+<p>A more general solution would be nice. I’ve found one, and that’s what this post is about. Along the way, there are a few uses of <a href="https://docs.python.org/3/library/itertools.html"><code>itertools</code></a> functions which I’ve become increasingly comfortable using lately, and some (I hope) interesting ideas about <em>polyominoes</em>.</p>
+</section>
+<section id="polyominoes" class="level2">
+<h2 class="anchored" data-anchor-id="polyominoes">Polyominoes</h2>
+<p>A <a href="https://en.wikipedia.org/wiki/Polyomino">polyomino</a> is a configuration of squares arranged edge-to-edge to form a larger polygon and named as suchfollowing the usage <em>domino</em>. Triominos are composed of three squares, tetrominos of four, pentominoes of five, hexominoes of six, and so on.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+<p>The number of polyominoes of any given size is one of those things mathematicians like to figure out. The numbers get big quickly. If we allow holes, and don’t consider reflected and rotated matching polyominoes the same, they get big <em>really</em> quickly. For example, according to the <a href="https://oeis.org/A001168"><em>Online Encyclopedia of Integer Sequences</em></a>, there are 22,964,779,660 possible 20-ominoes—almost 23 billion!<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> Even if If we are a bit pickier and insist that the shapes have no holes, and consider rotated and reflected copies to be the same, then there are a mere 2 billion or so possibilities.<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></p>
+<section id="making-a-polyomino" class="level3">
+<h3 class="anchored" data-anchor-id="making-a-polyomino">Making a polyomino</h3>
+<p>So first things first, let’s make a polyomino. The function below does this using <a href="https://numpy.org/doc/stable/reference/generated/numpy.where.html"><code>numpy</code>’s <code>where</code> method</a> and simple <a href="https://shapely.readthedocs.io/en/stable/#"><code>shapely</code></a> unit squares.</p>
+<div id="get-polyomino-function" class="cell" data-execution_count="4">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_polyomino(xys:<span class="bu">tuple</span>[<span class="bu">tuple</span>[<span class="bu">int</span>,<span class="bu">int</span>]]):</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  sq <span class="op">=</span> geom.Polygon(((<span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">0</span>)))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  squares <span class="op">=</span> [affine.translate(sq, j, <span class="op">-</span>i) <span class="cf">for</span> i, j <span class="kw">in</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>             <span class="bu">zip</span>(<span class="op">*</span>np.where(xys))]</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  polyomino <span class="op">=</span> gpd.GeoSeries(squares).union_all()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> polyomino, squares</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The polyomino is formed from a union of the squares specified in the 2D array supplied as a pattern, where 0 values indicate a missing square, and any integer value indicates a square in the corresponding position. Normally, I would be nervous about the <code>union_all()</code> operation, but working with integer coordinates, I’m optimistic that no floating point gremlins will mess up the geometry.</p>
+<p>The function returns both a polyomino and the squares from which it is formed. We’ll need these later, but it’s also helpful for simple visualization of the resulting shapes, like the five different pentominos below. Any of these (well… all but one of them) could form the basis for a repeating 5-colouring of squares.</p>
+<div id="cell-fig-example-polyominoes" class="cell" data-fig-width="11" data-fig-height="3" data-execution_count="38">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>patterns <span class="op">=</span> [</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  ((<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), (<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)),  <span class="co"># cross</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  ((<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>), (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>)),  <span class="co"># 'zed'</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  ((<span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">0</span>, <span class="dv">1</span>)),   <span class="co"># uh... </span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  ((<span class="dv">1</span>, <span class="dv">0</span>), (<span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">0</span>, <span class="dv">1</span>), (<span class="dv">0</span>, <span class="dv">1</span>)),   <span class="co"># van?</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  ((<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), (<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>)),  <span class="co"># 'four'</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>polyominoes, squares <span class="op">=</span> <span class="bu">list</span>(<span class="bu">zip</span>(<span class="op">*</span>[get_polyomino(p) <span class="cf">for</span> p <span class="kw">in</span> patterns]))</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span>, <span class="dv">5</span>, layout <span class="op">=</span> <span class="st">"constrained"</span>, width_ratios <span class="op">=</span> [<span class="bu">len</span>(p[<span class="dv">0</span>]) <span class="cf">for</span> p <span class="kw">in</span> patterns])</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, p, sqs <span class="kw">in</span> <span class="bu">zip</span>(axes, polyominoes, squares):</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  gpd.GeoSeries(sqs).plot(ax <span class="op">=</span> ax, fc <span class="op">=</span> <span class="st">"#bbbbbb"</span>, ec <span class="op">=</span> <span class="st">"w"</span>, lw <span class="op">=</span> <span class="fl">0.5</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  gpd.GeoSeries([p]).plot(ax <span class="op">=</span> ax, fc <span class="op">=</span> <span class="st">"#00000000"</span>, ec <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.75</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  ax.set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-example-polyominoes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-example-polyominoes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-example-polyominoes-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Example polyominoes generated from the patterns supplied. One of these polyominoes is not like the others…"><img src="index_files/figure-html/fig-example-polyominoes-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-example-polyominoes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Example polyominoes generated from the patterns supplied. One of these polyominoes is not like the others…
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="figuring-out-if-a-polyomino-tiles" class="level3">
+<h3 class="anchored" data-anchor-id="figuring-out-if-a-polyomino-tiles">Figuring out if a polyomino tiles</h3>
+<p>Following close behind enumerating how many polyominoes of any given size exist, mathematicians are also interested in whether a given polyomino can tile the plane. In fact, more often than not, mathematicians are interested in the question can this shape (say a large rectangle) be tiled using this set of polyominoes?</p>
+<p>One reason for this interest (beyond the puzzle of it) is that tiling can often be helpful in establishing seemingly complicated results. Can a checkerboard with two diagonally opposite corners be tiled by 2×1 dominoes? This is the <a href="https://en.wikipedia.org/wiki/Mutilated_chessboard_problem"><em>mutilated chessboard problem</em></a>. Perhaps it is obvious the answer is no. One way to see this quickly is that every domino must cover one dark and one light space. Since the two missing corners are both light, there are 32 dark squares, but only 30 light ones, and so no tiling is possible.</p>
+<div id="cell-fig-checkerboards" class="cell" data-fig-width="5" data-fig-height="5" data-execution_count="6">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>board, spaces <span class="op">=</span> get_polyomino([[<span class="dv">1</span>] <span class="op">*</span> <span class="dv">8</span> <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>)])</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>checkerboard <span class="op">=</span> gpd.GeoDataFrame(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  geometry <span class="op">=</span> gpd.GeoSeries(spaces),</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  data <span class="op">=</span> {<span class="st">"bw"</span>: [(r <span class="op">%</span> <span class="dv">2</span> <span class="op">+</span> c <span class="op">%</span> <span class="dv">2</span>) <span class="op">%</span> <span class="dv">2</span> <span class="cf">for</span> r <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>) <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">8</span>)]})</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>checkerboard_2 <span class="op">=</span> checkerboard.iloc[<span class="dv">1</span>:<span class="dv">63</span>, :]</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(figsize <span class="op">=</span> (<span class="dv">5</span>, <span class="dv">5</span>))</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> fig.add_subplot(<span class="dv">111</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>checkerboard_2.plot(ax <span class="op">=</span> ax, column <span class="op">=</span> <span class="st">"bw"</span>, cmap <span class="op">=</span> <span class="st">"tab10"</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-checkerboards" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-checkerboards-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-checkerboards-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: A checkerboard with two corners missing."><img src="index_files/figure-html/fig-checkerboards-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-checkerboards-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: A checkerboard with two corners missing.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>More complicated combinatorial problems of various kinds can be simplified in similar ways. Polyomino tiling mathematics also finds application in the design of integrated circuits, and memory allocation and task parallelisation in computer science.</p>
+<p>Here we are interested only in whether or not a given polyomino can tile the plane (without reflection or rotation, i.e., by translations only), not as an end in itself, but as a way to design arbitrary regular colourings of a grid. If we assign a different colour to each square in an <em>n</em>-omino, then a tiling of that <em>n</em>-omino will allows for <em>n</em> distinct positions in the grid pattern to be distinguished and used to symbolise map data.</p>
+<p>Figuring out if a polyomino tiles is not difficult, and relies on a pleasingly different approach than a lot of the other machinery in <code>weavingspace</code>, which is heavily dependent on floating point and geometry operations. The idea is that we encode the polyomino as a sequence of directions around its boundary, which we call a <em>boundary word</em>. Since this is a geographical blog, label the directions <strong>N</strong>, <strong>S</strong>, <strong>E</strong>, and <strong>W</strong>. Then a unit square, going clockwise, would be <strong>NESW</strong>. A more convoluted example such as the cross pentomino is <strong>WNWNENESWSWS</strong>.</p>
+<div id="cell-fig-labelled-boundary-of-cross" class="cell" data-fig-width="6" data-fig-height="6" data-execution_count="7">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cross <span class="op">=</span> polyominoes[<span class="dv">0</span>]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>outline <span class="op">=</span> geom.LineString(cross.exterior.coords)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>pts <span class="op">=</span> [outline.interpolate(x, normalized <span class="op">=</span> <span class="va">True</span>) </span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>       <span class="cf">for</span> x <span class="kw">in</span> [x <span class="op">/</span> <span class="dv">24</span> <span class="cf">for</span> x <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">25</span>, <span class="dv">2</span>)]]</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> gpd.GeoSeries([cross]).plot(fc <span class="op">=</span> <span class="st">"lightgrey"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p, s <span class="kw">in</span> <span class="bu">zip</span>(pts, <span class="st">"WNWNENESWSWS"</span>):</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  ax.annotate(s, (p.x, p.y), ha <span class="op">=</span> <span class="st">"center"</span>, va <span class="op">=</span> <span class="st">"center"</span>, fontsize <span class="op">=</span> <span class="dv">12</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-labelled-boundary-of-cross" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-labelled-boundary-of-cross-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-labelled-boundary-of-cross-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Sequence of edge labels around the boundary of a polyominon, going clockwise."><img src="index_files/figure-html/fig-labelled-boundary-of-cross-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-labelled-boundary-of-cross-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Sequence of edge labels around the boundary of a polyominon, going clockwise.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The gist of the tileability checking idea is set out clearly by Andrew Winslow,<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> who sadly then goes on to present a highly efficient algorithm in a ridiculously dense and completely impenetrable manner. Maybe you had to be there. The idea is to find a <em>Beauquier-Nivat (BN) factorisation</em><a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> of the boundary word. A BN factorisation, breaks the sequence up into either 4 or 6 subsequences, <em>ABA′B′</em> or <em>ABCA′B′C′</em>.<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></p>
+<p>By <em>X′</em> I mean the inverse of <em>X</em>, which is most easily explained by an example. If <em>X</em> is <strong>WNEN</strong> then <em>X′</em> would be <strong>SWSE</strong>, that is, the original sequence reversed both in order, and in direction, so <strong>WNEN</strong> → <strong>NENW</strong> (reversed) → <strong>SWSE</strong> (each step reversed).</p>
+<p>The factorisation, if one can be found, is identifying paired subsections of the polyomino’s boundary, either two pairs of them, or three pairs of them. In the former case the polyomino will tile like a square; in the latter case like a hexagon. Again, consider the cross polyomino. We can factorise it like this: <strong>NWN|ENE|SWS|WSW</strong>. Since <strong>SWS</strong> is <strong>(NEN)′</strong> and <strong>WSW</strong> is <strong>(ENE)′</strong> this satisfies the criteria. It’s important to note here that to find this factorisation the boundary word has been cycled one position forward from the form given above. The boundary is a cycle, and so is the code: we can start anywhere along it, looping back to the start at the end, to find the factorisation. Illustrated, this looks this:</p>
+<div id="cell-fig-boundary-of-cross-factorised" class="cell" data-fig-width="6" data-fig-height="6" data-execution_count="8">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>corners <span class="op">=</span> <span class="bu">list</span>(outline.coords)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> gpd.GeoSeries([geom.LineString(corners[<span class="dv">1</span>:<span class="dv">5</span>])])</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>B <span class="op">=</span> gpd.GeoSeries([geom.LineString(corners[<span class="dv">4</span>:<span class="dv">8</span>])])</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>Ap <span class="op">=</span> gpd.GeoSeries([geom.LineString(corners[<span class="dv">7</span>:<span class="dv">11</span>])])</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>Bp <span class="op">=</span> gpd.GeoSeries([geom.LineString(corners[<span class="dv">10</span>:] <span class="op">+</span> corners[:<span class="dv">2</span>])])</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> gpd.GeoSeries([cross]).plot(fc <span class="op">=</span> <span class="st">"lightgrey"</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>A.plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"r"</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>B.plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"b"</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>Ap.plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"r"</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>Bp.plot(ax <span class="op">=</span> ax, color <span class="op">=</span> <span class="st">"b"</span>)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p, s <span class="kw">in</span> <span class="bu">zip</span>([pts[i] <span class="cf">for</span> i <span class="kw">in</span> (<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">8</span>, <span class="dv">11</span>)],</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>                (<span class="st">"NWN"</span>, <span class="st">"ENE"</span>, <span class="st">"SES"</span>, <span class="st">"WSW"</span>)):</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  ax.annotate(s, (p.x, p.y), ha <span class="op">=</span> <span class="st">"center"</span>, va <span class="op">=</span> <span class="st">"center"</span>, fontsize <span class="op">=</span> <span class="dv">12</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>ax.set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-boundary-of-cross-factorised" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-boundary-of-cross-factorised-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-boundary-of-cross-factorised-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: A BN-factorisation of the boundary of the cross polyomino. Matching factors are shown in matching colours."><img src="index_files/figure-html/fig-boundary-of-cross-factorised-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boundary-of-cross-factorised-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: A BN-factorisation of the boundary of the cross polyomino. Matching factors are shown in matching colours.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The figure shows how matching segments of the polyomino boundary like this can establish its tileability. Clearly this is not a proof, but proof is for mathematicians.<a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a></p>
+<p>As I’ve noted, neither of the papers I’ve referenced help much with a clearly set out algorithm, or sample code. What follows is my solution, given these essential insights.</p>
+</section>
+</section>
+<section id="a-working-solution" class="level2">
+<h2 class="anchored" data-anchor-id="a-working-solution">A working solution</h2>
+<p>What follows is not optimised. I don’t expect to be running this code on large polyominoes, nor on many of them at a time, so I’m not too concerned about that. If I could decipher the Winslow paper mentioned above, I would implement that, but what I’ve written seems fine for the problems at hand.</p>
+<p>First up, we have build a boundary word for the polyomino:</p>
+<div id="cell-get-boundary-word-function" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_boundary_word(poly):</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  result <span class="op">=</span> []</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> xy0, xy1 <span class="kw">in</span> itertools.pairwise(poly.exterior.coords):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    dxy <span class="op">=</span> xy1[<span class="dv">0</span>] <span class="op">-</span> xy0[<span class="dv">0</span>], xy1[<span class="dv">1</span>] <span class="op">-</span> xy0[<span class="dv">1</span>]</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    result.append(<span class="dv">0</span> <span class="cf">if</span> dxy[<span class="dv">0</span>] <span class="op">==</span> <span class="dv">1</span> <span class="cf">else</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                  <span class="dv">1</span> <span class="cf">if</span> dxy[<span class="dv">1</span>] <span class="op">==</span> <span class="dv">1</span> <span class="cf">else</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>                  <span class="dv">2</span> <span class="cf">if</span> dxy[<span class="dv">0</span>] <span class="op">==</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>                  <span class="cf">else</span> <span class="dv">3</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> result</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="get-boundary-word-function" class="cell-output cell-output-display" data-execution_count="9">
+<pre><code>[2, 1, 2, 1, 0, 1, 0, 3, 0, 3, 2, 3]</code></pre>
+</div>
+</div>
+<p>In <code>get_boundary_word()</code> the direction encoding is <strong>E</strong> = 0, <strong>N</strong> = 1, <strong>S</strong> = 2, <strong>W</strong> = 3. Numbers are generally less fiddly to deal with than letters. Initially when I implemented this, I used complex numbers and did</p>
+<pre><code>result.append(complex(xy1[0] - xy0[0], xy1[1] - xy0[1]))</code></pre>
+<p>but in debugging, it proved really difficult to deciphers lists of complex numbers, so I simplified to integers. Notable in this function is <code>itertools.pairwise</code> which makes it easy to step through a sequence by pairs. So</p>
+<pre><code>for a, b in itertools.pairwise([1, 2, 3, 4]):
+  ...</code></pre>
+<p>will yield <code>(1, 2)</code>, then <code>(2, 3)</code>, then <code>(3, 4)</code>. This is ideal for stepping through the coordinates of the polyomino exterior. <code>pairwise</code> is more or less equivalent to</p>
+<pre><code>for a, b in zip(my_list[:-1], my_list[1:]):
+  ...</code></pre>
+<p>but a lot less fiddle. In this context, it’s convenient that <code>shapely</code> repeats the first coordinate of the polygon boundary at the end of the <code>exterior.coords</code> sequence.</p>
+<p>So, just to confirm, we now have a boundary word:</p>
+<div id="get-boundary-word-example" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>get_boundary_word(cross)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>So we’ve got a boundary word. Next we need a list of all the possible factor partitioning patterns that might be applied to this word.</p>
+<div id="cell-get-factor-lengths-function" class="cell" data-execution_count="10">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_factor_lengths(n):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ([x[::<span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> x <span class="kw">in</span> itertools.product(<span class="op">*</span>([<span class="bu">range</span>(<span class="dv">1</span>, n)] <span class="op">*</span> <span class="dv">2</span>))</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                   <span class="cf">if</span> <span class="bu">sum</span>(x) <span class="op">==</span> n] <span class="op">+</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>          [x[::<span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> x <span class="kw">in</span> itertools.product(<span class="op">*</span>([<span class="bu">range</span>(<span class="dv">1</span>, n<span class="op">-</span><span class="dv">1</span>)] <span class="op">*</span> <span class="dv">3</span>))</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                   <span class="cf">if</span> <span class="bu">sum</span>(x) <span class="op">==</span> n])</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>get_factor_lengths(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="get-factor-lengths-function" class="cell-output cell-output-display" data-execution_count="10">
+<pre><code>[(3, 1), (2, 2), (1, 3), (2, 1, 1), (1, 2, 1), (1, 1, 2)]</code></pre>
+</div>
+</div>
+<p>In <code>get_factor_lengths()</code> another <code>itertools</code> function, <code>product</code> comes in handy. Like <code>pairwise</code> this replaces a familiar looping pattern, so that</p>
+<pre><code>for pair in itertools.product(list1, list2):
+  ...</code></pre>
+<p>is equivalent to</p>
+<pre><code>for x in list1:
+  for y in list2:
+    pair = (x, y)
+    ...</code></pre>
+<p><code>product</code> is quicker, and also more flexible, if we want all the combinations of more than two lists, we just add another list to the arguments of the function call. In <code>get_factor_lengths</code> I use this to collate all possible sets of subsequence lengths that we need to check for factorisations of the boundary word.</p>
+<p>A couple of notes:</p>
+<ul>
+<li>I <em>think</em> it makes sense to check factorisations that start with longer factors first, because those are more likely to defeat a candidate factorisation, hence the <code>[::-1]</code> inversion of the factor length lists, which by default are ordered based on the inputs to the <code>product</code> function call.</li>
+<li>I include the four-factor solutions (i.e., the pairs, not triples) first, because <em>any</em> tileable polyomino should should admit a two translation vector option. That said, tiling is a slippery business, so I can easily believe that’s not always true, and that there is some rogue polyomino out there ready to trip me up. Even so, checking two translation vector cases first seems to make sense.</li>
+</ul>
+<p>Checking a factorisation requires confirming that a factor and its corresponding factor in the other half of the boundary word are mutually inverse. That’s easy enough, and with the chosen encoding, the test is that the ‘letters’ in the two words differ by 2:</p>
+<div id="cell-is-inverse-function" class="cell" data-execution_count="11">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> is_inverse(x, y):</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="bu">all</span>(<span class="bu">abs</span>(a <span class="op">-</span> b) <span class="op">==</span> <span class="dv">2</span> <span class="cf">for</span> a, b <span class="kw">in</span> <span class="bu">zip</span>(x, y[::<span class="op">-</span><span class="dv">1</span>]))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>is_inverse([<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>], [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="is-inverse-function" class="cell-output cell-output-display" data-execution_count="11">
+<pre><code>True</code></pre>
+</div>
+</div>
+<p>Finally, some more helpers: one for partioning a list into sublists at a sequence of breaks (again using <code>itertools.pairwise</code>); another to ‘cycle’ a list by some offset—keeping in mind that the boundary word is cyclic, so we may need to step through it as such; and one to split an even length list at its midpoint. Here those all are:</p>
+<div id="helper-functions" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_sublists(L, breaks):</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> [L[i:j] <span class="cf">for</span> i, j <span class="kw">in</span> itertools.pairwise([<span class="dv">0</span>, <span class="op">*</span>breaks])]</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cycle_list(L, offset):</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> [<span class="op">*</span>L[offset:], <span class="op">*</span>L[:offset]]</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_list_halves(L):</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> get_sublists(L, [<span class="bu">len</span>(L) <span class="op">//</span> <span class="dv">2</span>, <span class="bu">len</span>(L)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>And here they are in action:</p>
+<div id="0fc4059c" class="cell" data-execution_count="43">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>get_sublists([<span class="dv">21</span>, <span class="dv">22</span>, <span class="dv">23</span>, <span class="dv">24</span>, <span class="dv">25</span>], [<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="43">
+<pre><code>[[21, 22], [23, 24], [25]]</code></pre>
+</div>
+</div>
+<div id="cd35987d" class="cell" data-execution_count="44">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>cycle_list([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>], <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="44">
+<pre><code>[3, 4, 1, 2]</code></pre>
+</div>
+</div>
+<div id="0bdb9119" class="cell" data-execution_count="45">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>get_list_halves([<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="45">
+<pre><code>[[1, 2, 3], [4, 5, 6]]</code></pre>
+</div>
+</div>
+<section id="putting-most-of-it-all-together" class="level3">
+<h3 class="anchored" data-anchor-id="putting-most-of-it-all-together">Putting (most of) it all together</h3>
+<p>I’ve pulled the code I’ve written apart a little here to make it easier to explain, which is my excuse for some ugliness in the return values of functions, specifically the <code>is_polygon_tileable</code> function below, which either returns <code>None</code> if the supplied polyomino is not tileable, or, if it is, returns some results that can be used to get the translation vectors.</p>
+<div id="is-polyomino-tileable-function" class="cell" data-execution_count="41">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> is_polyomino_tileable(poly):</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  boundary <span class="op">=</span> get_boundary_word(poly)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  n <span class="op">=</span> <span class="bu">len</span>(boundary)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  factor_lengths <span class="op">=</span> get_factor_lengths(n <span class="op">//</span> <span class="dv">2</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> lengths <span class="kw">in</span> factor_lengths:</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    breaks <span class="op">=</span> <span class="bu">list</span>(itertools.accumulate(lengths))</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> offset <span class="kw">in</span> <span class="bu">range</span>(n):</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>      cycled <span class="op">=</span> cycle_list(boundary, offset)</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>      boundary1, boundary2 <span class="op">=</span> get_list_halves(cycled)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>      factors1 <span class="op">=</span> get_sublists(boundary1, breaks)</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>      factors2 <span class="op">=</span> get_sublists(boundary2, breaks)</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> <span class="bu">all</span>(is_inverse(f1, f2) <span class="cf">for</span> f1, f2 <span class="kw">in</span> <span class="bu">zip</span>(factors1, factors2)):</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> offset, lengths, breaks</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="va">None</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Going through this function, first, we get the boundary word of the polygon, and the set of all possible factor length combinations to compare in each half of the boundary word. We only need the possible lengths associated with sequences half the length of the boundary, since we’re looking for <em>ABCA′B′C′</em>. For each set of factor lengths at the current offset position in the boundary word, we check if <code>is_inverse</code> is <code>True</code> for corresponding pairs of factors. As soon as we find a case where this is true for all factors, we return the current <code>offset</code>, <code>lengths</code> and <code>breaks</code>.</p>
+<p>If we get to the end of all possible factor lengths, at all possible boundary word offsets, then the polyomino doesn’t tile and we return <code>None</code>.</p>
+<p>Another useful <code>itertools</code> function appears here: <code>accumulate</code> which returns the cumulative sum of a series of values. This turns a series of factor lengths into a series of break points, as required by <code>get_sublists()</code>. It is rouhgly equivalent to the rather ugly</p>
+<pre><code>cumulative = [sum(L[:i]) for i in range(1, len(L) + 1)]</code></pre>
+<p>and has options that allow for it to apply some other function than summation as it iterates through the list.</p>
+<p>Anyway, now we can check if the cross polyomino tiles:</p>
+<div id="cell-check-cross" class="cell" data-execution_count="17">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>is_polyomino_tileable(cross)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="check-cross" class="cell-output cell-output-display" data-execution_count="17">
+<pre><code>(0, (3, 3), [3, 6])</code></pre>
+</div>
+</div>
+<p>Getting a result confirms that it does. Meanwhile, the ‘four’ shape, does not.</p>
+<div id="cell-check-four" class="cell" data-execution_count="18">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>is_polyomino_tileable(polyominoes[<span class="dv">4</span>]) <span class="kw">is</span> <span class="va">None</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="check-four" class="cell-output cell-output-display" data-execution_count="18">
+<pre><code>True</code></pre>
+</div>
+</div>
+<p>To get a response here I’ve appended <code>is None</code> to the function call, otherwise, we would get <code>None</code>, which in Python would mean we’d see nothing.</p>
+<p>Like I said, this code is not efficient. I am almost certain that failed checks early in the looping could rule out the need for other checks later, and there’s some cunning way to keep track of that. I expect that’s what Winslow’s impenetrable paper is about. I don’t mind the inefficiency for small problems, and as a wise man said, “premature optimisation is the root of all evil in programming.”<a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a> Time will tell if I need to make the code quicker. Somewhat ironically, if I do, my first port of call might be this <a href="https://en.wikipedia.org/wiki/Knuth%E2%80%93Morris%E2%80%93Pratt_algorithm">impenetrable algorithm</a>.</p>
+</section>
+<section id="getting-the-translation-vectors" class="level3">
+<h3 class="anchored" data-anchor-id="getting-the-translation-vectors">Getting the translation vectors</h3>
+<p>Now we can check for tileability, but what we really want are the translation vectors.</p>
+<p>This turned out to be the fiddliest bit to get right. Given the offset from the start of the boundary code when the factorisation was found, we know where on the perimeter of the polyomino to start, and the vectors we need are derived from the polyomino’s boundary points in positions corresponding to the breaks that formed the factorisation.</p>
+<p>The wrinkle that tripped me up is that the break positions are at the <em>end</em> of the corresponding sequence of line segments in the first half of the boundary, but at the <em>start</em> of them in the second half, because in the second half, we are traversing the line segments in reverse. That means that rather than jumping forward <code>half</code> the length of the boundary word, we jump forward <code>half</code> and drop back by the length of the current segment, as stored in <code>lengths</code>.</p>
+<p>This gives us matched locations on the boundary and the differences between them give us the vectors we are after.</p>
+<div id="410d3d19" class="cell" data-execution_count="19">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_translation_vectors(poly):</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  test_result <span class="op">=</span> is_polyomino_tileable(poly)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> test_result <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    bb <span class="op">=</span> poly.bounds</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ((bb[<span class="dv">2</span>] <span class="op">-</span> bb[<span class="dv">0</span>], <span class="dv">0</span>), (<span class="dv">0</span>, bb[<span class="dv">3</span>] <span class="op">-</span> bb[<span class="dv">1</span>]))</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>  offset, lengths, breaks <span class="op">=</span> test_result</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>  coords <span class="op">=</span> cycle_list(<span class="bu">list</span>(poly.exterior.coords)[:<span class="op">-</span><span class="dv">1</span>], offset)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  n <span class="op">=</span> <span class="bu">len</span>(coords)</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>  half <span class="op">=</span> n <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>  breaks <span class="op">=</span> <span class="bu">list</span>(itertools.accumulate(lengths))</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>  xy0 <span class="op">=</span> coords[breaks[<span class="dv">0</span>] <span class="op">%</span> n]</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>  xy1 <span class="op">=</span> coords[(breaks[<span class="dv">0</span>] <span class="op">+</span> half <span class="op">-</span> lengths[<span class="dv">0</span>]) <span class="op">%</span> n]</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>  xy2 <span class="op">=</span> coords[breaks[<span class="dv">1</span>] <span class="op">%</span> n]</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>  xy3 <span class="op">=</span> coords[(breaks[<span class="dv">1</span>] <span class="op">+</span> half <span class="op">-</span> lengths[<span class="dv">1</span>]) <span class="op">%</span> n]</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> ((xy1[<span class="dv">0</span>] <span class="op">-</span> xy0[<span class="dv">0</span>], xy1[<span class="dv">1</span>] <span class="op">-</span> xy0[<span class="dv">1</span>]),</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>          (xy3[<span class="dv">0</span>] <span class="op">-</span> xy2[<span class="dv">0</span>], xy3[<span class="dv">1</span>] <span class="op">-</span> xy2[<span class="dv">1</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>In cases that don’t tile, where <code>test_result is None</code>, we return vectors that correspond to the width and height of the polyomino’s bounding box, which seems a reasonable fall back.</p>
+</section>
+</section>
+<section id="tiling-polyominoes" class="level2">
+<h2 class="anchored" data-anchor-id="tiling-polyominoes">Tiling polyominoes</h2>
+<p>All this code is to be integrated into <code>weavingspace</code> where the tile shapes are bundled together with their translation vectors, and there is a bunch of pre-existing code for displaying and manipulating the results (and making maps). Without getting into the nitty gritty (click into the code cell if you must) it’s relatively simple to turn the results from the code above into a <code>weavingspace</code> <code>TileUnit</code> object.</p>
+<div id="get-square-colouring-tile-unit-function" class="cell" data-execution_count="20">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_square_colouring_tile_unit(xys):</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  unit <span class="op">=</span> TileUnit()</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  poly, squares <span class="op">=</span> get_polyomino(xys)</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  ids <span class="op">=</span> [x <span class="cf">for</span> x <span class="kw">in</span> itertools.chain.from_iterable(xys) <span class="cf">if</span> x]</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  vecs <span class="op">=</span> get_translation_vectors(poly)</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  unit.tiles <span class="op">=</span> gpd.GeoDataFrame(</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>    geometry <span class="op">=</span> gpd.GeoSeries(squares),</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>    data <span class="op">=</span> {<span class="st">"tile_id"</span>: [letters[i<span class="op">-</span><span class="dv">1</span>] <span class="cf">for</span> i <span class="kw">in</span> ids]})</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>  unit.tiles <span class="op">=</span> unit.tiles.dissolve(by <span class="op">=</span> <span class="st">"tile_id"</span>, as_index <span class="op">=</span> <span class="va">False</span>)</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>  bb <span class="op">=</span> unit.tiles.geometry.total_bounds</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>  cxy <span class="op">=</span> (bb[<span class="dv">0</span>] <span class="op">+</span> bb[<span class="dv">2</span>]) <span class="op">/</span> <span class="dv">2</span>, (bb[<span class="dv">1</span>] <span class="op">+</span> bb[<span class="dv">3</span>]) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>  sf <span class="op">=</span> unit.spacing <span class="op">/</span> (<span class="bu">len</span>(squares) <span class="op">**</span> <span class="fl">0.5</span>)</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>  unit.tiles.geometry <span class="op">=</span> (unit.tiles.geometry</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>    .translate(<span class="op">-</span>cxy[<span class="dv">0</span>], <span class="op">-</span>cxy[<span class="dv">1</span>])</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>    .scale(sf, sf, origin <span class="op">=</span> (<span class="dv">0</span>, <span class="dv">0</span>)))</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>  unit.setup_vectors(<span class="bu">tuple</span>(sf <span class="op">*</span> x <span class="cf">for</span> x <span class="kw">in</span> vecs[<span class="dv">0</span>]),</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>                     <span class="bu">tuple</span>(sf <span class="op">*</span> x <span class="cf">for</span> x <span class="kw">in</span> vecs[<span class="dv">1</span>]))</span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>  unit.prototile <span class="op">=</span> unit.get_prototile_from_vectors()</span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>  unit._setup_regularised_prototile(override <span class="op">=</span> <span class="va">True</span>)</span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> unit</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>For this post, it’s handy to make a function to plot the resulting tilings, again using pre-existing <code>weavingspace</code> functionality.</p>
+<div id="plot-polyomino-tiling-function" class="cell" data-execution_count="21">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> plot_polyomino_tiling(ax, pattern, <span class="op">**</span>kwargs):</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  unit <span class="op">=</span> get_square_colouring_tile_unit(pattern)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> unit.get_local_patch(r <span class="op">=</span> <span class="dv">2</span>, include_0 <span class="op">=</span> <span class="va">True</span>) <span class="op">\</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    .plot(ax <span class="op">=</span> ax, <span class="op">**</span>kwargs).set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Using this on the first four <code>patterns</code> from the start of this post, we get tiled polyominoes!</p>
+<div id="cell-fig-tiled-polyominoes" class="cell" data-fig-width="9" data-fig-height="12" data-execution_count="22">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>tileable_patterns <span class="op">=</span> [p <span class="cf">for</span> i, p <span class="kw">in</span> <span class="bu">enumerate</span>(patterns) <span class="cf">if</span> i <span class="op">!=</span> <span class="dv">2</span>]</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">2</span>, figsize <span class="op">=</span> (<span class="dv">9</span>, <span class="dv">12</span>), </span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  height_ratios <span class="op">=</span> (<span class="dv">3</span>, <span class="dv">5</span>), width_ratios <span class="op">=</span> (<span class="dv">3</span>, <span class="dv">3</span>),</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  layout <span class="op">=</span> <span class="st">"constrained"</span>)</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, p <span class="kw">in</span> <span class="bu">enumerate</span>(patterns[:<span class="op">-</span><span class="dv">1</span>]):</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  r, c <span class="op">=</span> i <span class="op">//</span> <span class="dv">2</span>, i <span class="op">%</span> <span class="dv">2</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  plot_polyomino_tiling(axes[r, c], p,</span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>    fc <span class="op">=</span> <span class="st">"lightgrey"</span>, ec <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.75</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-tiled-polyominoes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tiled-polyominoes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-tiled-polyominoes-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;6: The four patterns from the top whose polyominoes tile."><img src="index_files/figure-html/fig-tiled-polyominoes-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tiled-polyominoes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: The four patterns from the top whose polyominoes tile.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>And here’s the non-tileable odd one out.</p>
+<div id="cell-fig-untileable-four" class="cell" data-fig-width="6" data-fig-height="6" data-execution_count="23">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> plt.figure(figsize <span class="op">=</span> (<span class="dv">6</span>, <span class="dv">6</span>))</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>plot_polyomino_tiling(fig.add_subplot(<span class="dv">111</span>), patterns[<span class="dv">4</span>], </span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  fc <span class="op">=</span> <span class="st">"lightgrey"</span>, ec <span class="op">=</span> <span class="st">"k"</span>, lw <span class="op">=</span> <span class="fl">0.75</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-untileable-four" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-untileable-four-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-untileable-four-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: The non-tileable ‘four’ polyomino, repeated based on its bounding box."><img src="index_files/figure-html/fig-untileable-four-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-untileable-four-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: The non-tileable ‘four’ polyomino, repeated based on its bounding box.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="wait-a-minute-wasnt-this-about-colourings" class="level2">
+<h2 class="anchored" data-anchor-id="wait-a-minute-wasnt-this-about-colourings">Wait a minute, wasn’t this about colourings?!</h2>
+<p>Well, yes it was. If instead of supplying a simple binary pattern to <code>get_square_colouring_tile_unit()</code> we <em>number</em> the non-empty spaces in the pattern, then we get a colouring.</p>
+<div id="cell-fig-5-colouring-recreated" class="cell" data-fig-width="6" data-fig-height="6" data-execution_count="46">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>get_square_colouring_tile_unit((</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>),</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">0</span>, <span class="dv">5</span>, <span class="dv">0</span>),</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>)).plot(r <span class="op">=</span> <span class="dv">1</span>, r_alpha <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  show_vectors <span class="op">=</span> <span class="va">True</span>,</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  show_ids <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  reg_prototile_edgecolour <span class="op">=</span> <span class="st">"w"</span>,</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>).set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-5-colouring-recreated" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-5-colouring-recreated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-5-colouring-recreated-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: The 5-colouring from Figure 1 remade using the new code."><img src="index_files/figure-html/fig-5-colouring-recreated-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-5-colouring-recreated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: The 5-colouring from <a href="#fig-current-example-colouring">Figure 1</a> remade using the new code.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>But if you don’t like the hard-coded 5-colouring reproduced above, you can easily request a different configuration.</p>
+<div id="cell-fig-alternative-5-colouring" class="cell" data-fig-width="6" data-fig-height="5">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>get_square_colouring_tile_unit((</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>),</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">5</span>),</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>)).plot(r <span class="op">=</span> <span class="dv">1</span>, r_alpha <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>  show_vectors <span class="op">=</span> <span class="va">True</span>,</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>  show_ids <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>  reg_prototile_edgecolour <span class="op">=</span> <span class="st">"w"</span>,</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>).set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-alternative-5-colouring" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alternative-5-colouring-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-alternative-5-colouring-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: An alternative 5-colouring pattern."><img src="index_files/figure-html/fig-alternative-5-colouring-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alternative-5-colouring-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: An alternative 5-colouring pattern.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>At the moment, because the code just yields the first factorisation it happens to come across, other possible ways to tile the polyomino are not offered. That’s a possible refinement for future work. Just to reinforce the point, the figure below, produced using Inkscape not code, shows the tiling the code did find, and another one it might have found (which happens to produce the same arrangement of colours as the cross tiling).</p>
+<div id="fig-two-possible-tilings-with-s-pentomino" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-two-possible-tilings-with-s-pentomino-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="alternative-s-tiles.svg" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Figure&nbsp;10: Two possible tilings with the same pentomino."><img src="alternative-s-tiles.svg" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-possible-tilings-with-s-pentomino-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Two possible tilings with the same pentomino.
+</figcaption>
+</figure>
+</div>
+<p>The <code>get_square_colouring_tile_unit()</code> function also ‘dissolves’ any matching values in the supplied pattern, so we can get up to all kinds of tricks.</p>
+<div id="cell-fig-weird-pattern" class="cell" data-fig-width="6" data-fig-height="6" data-execution_count="26">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>get_square_colouring_tile_unit((</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>),</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>),</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>)).plot(r <span class="op">=</span> <span class="dv">1</span>, r_alpha <span class="op">=</span> <span class="fl">0.8</span>,</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  show_vectors <span class="op">=</span> <span class="va">True</span>,</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  show_ids <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>  reg_prototile_edgecolour <span class="op">=</span> <span class="st">"w"</span>,</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>).set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-weird-pattern" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-weird-pattern-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-weird-pattern-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;11: You can make all kinds of patterns with this approach."><img src="index_files/figure-html/fig-weird-pattern-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-weird-pattern-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: You can make all kinds of patterns with this approach.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Looks like I’ve sort of reinvented <a href="https://en.wikipedia.org/wiki/ASCII_art">ASCII art</a>. More to the point, with this addition, <code>weavingspace</code> can support arbitrary colourings of the square lattice without the need to hard-code any more patterns.</p>
+<div id="cell-fig-another-weird-pattern" class="cell" data-fig-width="6" data-fig-height="6" data-execution_count="27">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>get_square_colouring_tile_unit((</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">0</span>),</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">6</span>),</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">0</span>, <span class="dv">7</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">0</span>),</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">9</span>, <span class="dv">9</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>)).plot(r <span class="op">=</span> <span class="dv">1</span>, r_alpha <span class="op">=</span> <span class="fl">0.8</span>, cmap <span class="op">=</span> <span class="st">"Spectral"</span>,</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>  show_prototile <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>  show_ids <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>  reg_prototile_edgecolour <span class="op">=</span> <span class="st">"w"</span>,</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>).set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-another-weird-pattern" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-another-weird-pattern-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-another-weird-pattern-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;12: Here’s another odd pattern."><img src="index_files/figure-html/fig-another-weird-pattern-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-another-weird-pattern-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12: Here’s another odd pattern.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Like the also experimental regular tilings in my <a href="../../11/15/">previous post</a> it’s not 100% clear anyone will find a use for the huge range of options opened up by this addition to <code>weavingspace</code>. Regardless, I had fun building it. Let a thousand flowers bloom. A graph paper notebook is still likely to come in handy.</p>
+<div id="cell-fig-l-pattern" class="cell" data-fig-width="5" data-fig-height="6" data-execution_count="28">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>get_square_colouring_tile_unit((</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>),</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">2</span>),</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  (<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>)).plot(r <span class="op">=</span> <span class="dv">1</span>, r_alpha <span class="op">=</span> <span class="fl">0.8</span>, cmap <span class="op">=</span> <span class="st">"Reds"</span>,</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  show_prototile <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  show_reg_prototile <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  show_ids <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>).set_axis_off()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-l-pattern" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-l-pattern-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-l-pattern-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="Figure&nbsp;13: One level of the classic triomino rep-tile pattern."><img src="index_files/figure-html/fig-l-pattern-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-l-pattern-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;13: One level of the classic triomino <a href="https://en.wikipedia.org/wiki/Rep-tile">rep-tile</a> pattern.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="postscript-on-itertools" class="level2">
+<h2 class="anchored" data-anchor-id="postscript-on-itertools">Postscript: on <code>itertools</code></h2>
+<p>The code covered in this post makes use of the <code>itertools</code> functions <code>accumulate</code>, <code>pairwise</code>, <code>product</code>, and (quietly in the function for making a <code>TileUnit</code>) <code>chain.chain_from_iterable</code> and they all played a part. Any of them could have been replaced with not overly complicated bespoke loops, but the <code>itertools</code> seems a better way to go. The problem tackled here likely isn’t big enough for the performance advantages to manifest, but even without that benefit, it’s nice not to have to write inefficient reimplementations of such core functionality.</p>
+<p>One thing to watch out for is that in general these functions don’t return actual lists until you unpack them, or convert them explicitly. So for example, if you do</p>
+<div id="cell-pairwise" class="cell" data-execution_count="30">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>itertools.pairwise(<span class="bu">range</span>(<span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="pairwise" class="cell-output cell-output-display" data-execution_count="30">
+<pre><code>&lt;itertools.pairwise at 0x114a3b3a0&gt;</code></pre>
+</div>
+</div>
+<p>you get an iterator, not the list you might expect. If you need to access the contents, then <code>list()</code> will convert the iterator to an actual list:</p>
+<div id="cell-pairwise-list" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="bu">list</span>(itertools.pairwise(<span class="bu">range</span>(<span class="dv">5</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="pairwise-list" class="cell-output cell-output-display" data-execution_count="31">
+<pre><code>[(0, 1), (1, 2), (2, 3), (3, 4)]</code></pre>
+</div>
+</div>
+<p>or perhaps more likely, you will iterate over the items</p>
+<div id="pairwise-loop" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> x, y <span class="kw">in</span> itertools.pairwise(<span class="bu">range</span>(<span class="dv">5</span>)):</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>x<span class="op">=</span><span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>y<span class="op">=</span><span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>x=0 y=1
+x=1 y=2
+x=2 y=3
+x=3 y=4</code></pre>
+</div>
+</div>
+<p>From time to time that leads to errors where the code, or, more accurately, the programmer, assumes they’re dealing with actual data, but is actually dealing with an iterator (or in other cases a generator). Like most things in code, you get used to that after a while. In short familiarising yourself with <code>itertools</code> is well worth the time. If nothing else, it will give you a better shot at understanding the code your AI assistant is writing.</p>
+
+
+</section>
+
+
+<p><a href="../../../../"><img src="../../../../images/gs-logo-corrected.png" style="height:36px;" alt="Geospatial Stuff"></a></p><div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>This <a href="https://cartographicperspectives.org/index.php/journal/article/view/2109">paper</a> explains what that means in more detail.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>At some point we run out of Greek and Latin and call them <em>n</em>-ominoes.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>You can start to see how QR codes are such a compact way to store information…<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>2,269,506,062 to be precise. See <a href="https://oeis.org/A000104">A000104</a>. This is a number more relevant to QR codes.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Winslow, A. 2015. An optimal algorithm for tiling the plane with a translated polyomino. In <em>Algorithms and Computation</em>, K Elbassioni, K Makino (eds.). Springer Berlin Heidelberg. doi: <a href="https://doi.org/10.1007/978-3-662-48971-0_1">10.1007/978-3-662-48971-0_1</a><a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>Beauquier D and M Nivat. 1991. On translating one polyomino to tile the plane. <em>Discrete &amp; Computational Geometry</em> <strong>6</strong>(4) 575–592. doi: <a href="https://doi.org/10.1007/BF02574705">10.1007/BF02574705</a>. This paper presents an overly elaborate algorithm for establishing tileability. Factorising the boundary word seems to me to be sufficient.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>I am radically simplifying the notation here, because I am not planning to prove anything. If you are a fan of mathematical notation see the Winslow paper.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn8"><p>And LLMs.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn9"><p>It was Donald Knuth who said it. The full quote is “We <em>should</em> forget about small efficiencies, say about 97% of the time: premature optimization is the root of all evil”, on page 268 in Knuth DE. 1974. Structured Programming with <em>go to</em> Statements. <em>ACM Computing Surveys</em> <strong>6</strong>(4) 261–301. doi:<a href="https://doi.org/10.1145/356635.356640">10.1145/356635.356640</a>. <a href="https://lawsofsoftwareengineering.com/laws/premature-optimization/">This page</a> explains why he said it.<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("^(?:http:\/\/|https:\/\/)(?:dosull\.github\.io|geospatialstuff\.com|southosullivan\.com|github\.com\/DOSull|southosullivan\.com|patternandprocess\.org|computinggeographically\.org)");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            // default icon
+            link.classList.add("external");
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        const annoteTargets = window.document.querySelectorAll('.code-annotation-anchor');
+        for (let i=0; i<annoteTargets.length; i++) {
+          const annoteTarget = annoteTargets[i];
+          const targetCell = annoteTarget.getAttribute("data-target-cell");
+          const targetAnnotation = annoteTarget.getAttribute("data-target-annotation");
+          const contentFn = () => {
+            const content = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+            if (content) {
+              const tipContent = content.cloneNode(true);
+              tipContent.classList.add("code-annotation-tip-content");
+              return tipContent.outerHTML;
+            }
+          }
+          const config = {
+            allowHTML: true,
+            content: contentFn,
+            onShow: (instance) => {
+              selectCodeLines(instance.reference);
+              instance.reference.classList.add('code-annotation-active');
+              window.tippy.hideAll();
+            },
+            onHide: (instance) => {
+              unselectCodeLines();
+              instance.reference.classList.remove('code-annotation-active');
+            },
+            maxWidth: 300,
+            delay: [50, 0],
+            duration: [200, 0],
+            offset: [5, 10],
+            arrow: true,
+            appendTo: function(el) {
+              return el.parentElement.parentElement.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'quarto',
+            placement: 'right',
+            popperOptions: {
+              modifiers: [
+              {
+                name: 'flip',
+                options: {
+                  flipVariations: false, // true by default
+                  allowedAutoPlacements: ['right'],
+                  fallbackPlacements: ['right', 'top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left'],
+                },
+              },
+              {
+                name: 'preventOverflow',
+                options: {
+                  mainAxis: false,
+                  altAxis: false
+                }
+              }
+              ]        
+            }      
+          };
+          window.tippy(annoteTarget, config); 
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
