@@ -22,6 +22,7 @@ knitr:
     warning: false
     message: false
 date: 12-11-2026
+image: fig-final-data-display-1.png
 ---
 
 At the time of writing, Aotearoa New Zealand has had an election (on 7 November, almost five weeks ago), but still awaits the final outcome, insofar as negotiations are ongoing (slowly...) among parties of the right and centre, to see if they can put together a working coalition arrangement. 
