@@ -9,8 +9,20 @@
 <link>https://geospatialstuff.com/blog.html</link>
 <atom:link href="https://geospatialstuff.com/blog.xml" rel="self" type="application/rss+xml"/>
 <description>All manner of geospatial stuff</description>
-<generator>quarto-1.11.9</generator>
-<lastBuildDate>Thu, 03 Dec 2026 11:00:00 GMT</lastBuildDate>
+<generator>quarto-1.10.19</generator>
+<lastBuildDate>Thu, 10 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+  <title>And you thought mapping US presidential elections was hard</title>
+  <dc:creator>David O&#39;Sullivan</dc:creator>
+  <link>https://geospatialstuff.com/posts/2026/12/11/</link>
+  <description><![CDATA[ Exploring the options for mapping New Zealand’s 2026 election results. ]]></description>
+  <category>R</category>
+  <category>tutorial</category>
+  <category>maps</category>
+  <category>visualization</category>
+  <guid>https://geospatialstuff.com/posts/2026/12/11/</guid>
+  <pubDate>Thu, 10 Dec 2026 11:00:00 GMT</pubDate>
+</item>
 <item>
   <title>Tiling polyominoes</title>
   <dc:creator>David O&#39;Sullivan</dc:creator>
@@ -197,7 +209,7 @@
   <category>geospatial</category>
   <guid>https://geospatialstuff.com/posts/2025/12/20/paparoa-track/</guid>
   <pubDate>Thu, 18 Dec 2025 11:00:00 GMT</pubDate>
-  <media:content url="https://geospatialstuff.com/posts/2025/12/20/paparoa-track/view-from-pororari.jpg" medium="image" type="image/jpeg" height="89" width="144"/>
+  <media:content url="https://geospatialstuff.com/posts/2025/12/20/paparoa-track/view-from-pororari.jpg" medium="image" type="image/jpeg"/>
 </item>
 <item>
   <title>30 Day Map Challenge 2025</title>
@@ -243,19 +255,6 @@
   <category>cartography</category>
   <guid>https://geospatialstuff.com/posts/2025/11/09/origami-terrain-30-day-maps-2025-day-9/</guid>
   <pubDate>Sat, 08 Nov 2025 11:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>30 Day Map Challenge 2025</title>
-  <dc:creator>David O&#39;Sullivan</dc:creator>
-  <link>https://geospatialstuff.com/posts/2025/11/03b/hachures-30-day-maps-2025-day-2/</link>
-  <description><![CDATA[ Here’s one I prepared earlier, or at any rate something I happened to be doing just a few days ago which fits nicely with the ‘lines’ theme. ]]></description>
-  <category>cartography</category>
-  <category>R</category>
-  <category>tutorial</category>
-  <category>30 day maps</category>
-  <guid>https://geospatialstuff.com/posts/2025/11/03b/hachures-30-day-maps-2025-day-2/</guid>
-  <pubDate>Sat, 01 Nov 2025 11:00:00 GMT</pubDate>
-  <media:content url="https://geospatialstuff.com/posts/2025/11/03b/hachures-30-day-maps-2025-day-2/hachure-map.png" medium="image" type="image/png" height="222" width="144"/>
 </item>
 </channel>
 </rss>

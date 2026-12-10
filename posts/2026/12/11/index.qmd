@@ -1,0 +1,469 @@
+---
+title: "And you thought mapping US presidential elections was hard"
+subtitle: "When a map doesn't help much"
+description: "Exploring the options for mapping New Zealand's 2026 election results."
+from: markdown + emoji
+author: "David O'Sullivan"
+toc: true
+lightbox: 
+  match: auto
+code-fold: show
+code-annotations: hover
+categories:
+  - R
+  - tutorial
+  - maps
+  - visualization
+execute: 
+  cache: true
+  freeze: auto
+knitr: 
+  opts_chunk:
+    warning: false
+    message: false
+date: 12-11-2026
+---
+
+At the time of writing, Aotearoa New Zealand has had an election (on 7 November, almost five weeks ago), but still awaits the final outcome, insofar as negotiations are ongoing (slowly...) among parties of the right and centre, to see if they can put together a working coalition arrangement. 
+
+The election was a depressingly negative affair with the two 'major' parties, Labour and National not promising much, and mostly attacking each other, _en route_ to their lowest ever combined share of the vote (under 60%). That left five (yes _five_) 'minor' parties (Te Pāti Māori, the Greens, Opportunity, New Zealand First, and ACT) promising all kinds of everything to garner the remainder of the vote, _en route_ to presumptively haggling with one of the major parties, over which of their promises will become part of a governing coalition's legislative program.
+
+Key background to this post, which isn't about the politics, but about the numbers and where the votes landed, is that the election system is Mixed Member Proportional (MMP). This system gives voters two votes, a candidate vote for a local MP, and a party vote for their preferred party of government. Candidate votes are counted in a local first past the post system to elect their _electorate MP_, and party votes are aggregated nationally to determine what share of the (notional) 120 seats in parliament each party is entitled to on a proportional basis. Proportionality is supposed be maintained by adding to each party's representation in parliament _list MPs_ pulled from a ranked list that each part draws up ahead of the election.
+
+A lurking problem with this system emerged this year. In essence the allocation of electorate _versus_ list MPs at 71 to 49 was insufficient for proportionality to be achieved. The National party (centre right) on 28.4% of the party vote, in a 120 seat parliament would be entitled to 34 MPs, but won 40 electorate races. Under the system as it currently operates, they get to keep all those MPs creating a six seat 'overhang' and enlarging parliament from 120 seats to 126. Meanwhile, Labour (centre left) on 29.9% of the party vote is entitled to 36 seats. It won 22 electorates, and gets an additional 14 MPs from the party list. Notably, with more (party) votes, Labour ended up with fewer seats.
+
+But wait, there's more! There are 71 electorates: 64 _General electorates_ and seven _Māori electorates_. Te Pāti Māori (the Māori Party) only runs candidates in the latter, and won five of those races, but their party vote at only 0.63% of the total entitles them to only one seat, adding another four seats to the overhang, and boosting parliament to 130 MPs total! That in turn means a coalition requires more than 65 seats to govern, and the ruling coalition parties (National, ACT, and New Zealand First) got exactly that number, and need to find another party to work with in order to continue in government. Meanwhile, we have a 'hung' parliament.
+
+Because both 'sides' of the political spectrum got extra overhang seats, the overall (hung) outcome can't easily be argued to run counter to voters' intentions, although there's much debate about what can be done, should be done, or needs to be done (if anything) to prevent overhangs in future. 
+
+But that's not what we're here for. We're here for some maps. Surely maps can help us understand this mess? Well... we'll see.[^spinoff]
+
+[^spinoff]: The best news site mapping of the results is at [The Spinoff](https://thespinoff.co.nz/politics/27-11-2026/2026-nz-election-results-interactive-maps-special-votes), more of which later.
+
+```{r}
+#| label: imports
+#| code-fold: true
+#| output: false
+#| message: false
+#| warning: false
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(sf)
+library(ggplot2)
+library(cols4all)
+library(ggrepel)
+library(patchwork)
+library(cartogram)
+
+election <- st_read("final-election-results.gpkg")
+```
+
+## Some basic maps
+First things first.[^data] As noted, there are 64 general electorates, and seven Māori electorates:
+
+[^data]: Not quite first. As is often the case with New Zealand public data, the data are [there](https://electionresults.govt.nz/electionresults_2026/), but not made available in an easily digestible form. Suffice to say, I learned a bit about [`selenium`](https://www.selenium.dev/), started to feel like a cyber-criminal, eventually gave up, and right-clicked **Save Page as...**-ed the 71 electorate details pages on the way to assembling the data used here.
+
+```{r}
+#| label: fig-general-and-maori-electorates
+#| fig-cap: The 64 general and seven Māori electorates.
+#| fig-width: 7
+#| fig-height: 5
+ggplot(election) +
+  geom_sf(fill = "grey", colour = "white", lwd = 0.1) +
+  facet_wrap(~type) +
+  theme_void()
+```
+
+That makes a single geospatial dataset for the election an outlier in GIS land because it consists not of a coverage of mutually exclusive areas, but two coverages overlapping, with every location in two electorates, one general electorate, and one Māori electorate. I'm not going to worry too much about this, as most of the post focuses on the challenges in mapping the general electorate outcomes.
+
+For the record, here are two conventional maps of the results in terms of which party's candidate won each electorate.
+
+```{r}
+#| label: fig-conventional-fpp-maps
+#| fig-cap: Conventional mapping of the winning party in the electorate races.
+#| fig-width: 7
+#| fig-height: 5
+#| code-fold: true
+parties <- c(
+  "TPM", "Green", "Labour", "Opportunity",
+  "NZFirst", "National", "ACT"
+)
+
+colours <- c(
+  "firebrick4", "forestgreen", "red2", "turquoise3",
+  "black", "dodgerblue3", "magenta2"
+)
+
+win_column <-
+  election |>
+  st_drop_geometry() |>
+  select(TPM_candidate:ACT_candidate) |>
+  apply(1, which.max)
+
+election$Winner <- parties[win_column]
+election <-
+  election |>
+  mutate(Winner = factor(Winner, levels = parties, ordered = TRUE))
+
+ggplot(election) +
+  geom_sf(aes(fill = Winner), colour = "white", lwd = 0.1) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  facet_wrap(~type) +
+  theme_void()
+```
+
+And there you have it. One of the critical bug-bears of election mapping: parties with voter bases concentrated in urban areas barely show up in the map. The issue is not as pronounced in the large Māori electorates, although even there, it's not easy to tell that Te Pāti Māori won five of the seven seats. Meanwhile, in the general electorates, you'd have a hard time telling that the Green or ACT parties won any (three and one, respectively), while all but three or four of Labour's 22 wins are barely visible.[^act-colour]
+
+[^act-colour]: The ACT party's 'traditional' colour has been yellow, but their campaign materials this election were generally pink. I've gone with the latter because it shows up better in later figures than shades of yellow.
+
+## We have an answer for this
+Right? We know how to fix this, don't we? [Cartograms](https://en.wikipedia.org/wiki/Cartogram), as made famous (or notorious) in US presidential mapping since around the time of Obama's first election in 2008. [Here's an example](https://www.viewsoftheworld.net/?p=5003), for the 2016 US Presidential election by [Benjamin Hennig](https://geoviews.net/#home).
+
+Well, let's give that a try here&mdash;switching from here on to the general electorates only.
+
+The `cartogram` package, although it doesn't implement the ever-popular Gastner-Newman diffusion algorithm,[^gastner] does implement its closely related precursor by Dougenik and others.[^dougenik]
+
+[^gastner]: Gastner MT and MEJ Newman. 2004. Diffusion-based method for producing density-equalizing maps. _Proceedings of the National Academy of Science, USA_ **101**(20) 7499-7504. doi: [10.1073/pnas.0400280101](https://doi.org/10.1073/pnas.0400280101). See [Michael Gastner's website](https://go-cart.io/) for the latest.
+
+[^dougenik]: Dougenik JA, NR Chrisman and DR Niemeyer. 1985. An Algorithm to Construct Continuous Area Cartograms. _The Professional Geographer_ **37**(1) 75–81. doi: [10.1111/j.0033-0124.1985.00075.x](https://doi.org/10.1111/j.0033-0124.1985.00075.x)
+
+Running the cartogram process is simple enough, and provided you take care to simplify polygons beforehand not too too slow.
+
+```{r}
+#| label: make-a-cartogram
+carto_by_voters <- election |>
+  filter(type != "Māori") |>
+  cartogram_cont("voters")
+```
+
+And here is the result.
+
+```{r}
+#| label: fig-cartogram-map
+#| fig-cap: A cartogram of the election result based on equalising areas for the number of voters.
+#| fig-width: 6
+#| fig-height: 8
+#| code-fold: true
+ggplot(carto_by_voters) +
+  geom_sf(aes(fill = Winner), colour = "white", lwd = 0.1) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  theme_void()
+```
+
+Notwithstanding the fact that I don't much like the appearance of this style of cartogram anyway, I think we can all agree that New Zealand's population distribution&mdash;to a first order approximation everyone lives in Auckland&mdash;is not doing the method any favours. Put simply, that map is _fugly_ and not very illuminating.[^fish]
+
+[^fish]: Ugly as it is the shape of the cartogram does evoke the Māori name for Aotearoa's North Island. Te Ika-a-Māui means "the fish of Māui", and there _is_ something decidedly fish-like about the North Island's cartogrammatic rendition. 
+
+A seasoned viewer of such maps can make some sense from them, and we can at least see most of those urban outcomes now. Although... not all of them: the Auckland Central electorate, won by the Greens, presumably because most of its land mass is offshore on Waiheke Island, and the onshore fragment has been smeared across the top of the Epsom electorate (won by ACT) is still pretty much invisible in this view.
+
+### Saving the cartogram?
+In an [interesting post from several years ago](https://rstudio-pubs-static.s3.amazonaws.com/342278_51068843182b41ad9e00dfcc35e65247.html),[^old-r] [Rich Harris](https://www.bristol.ac.uk/people/person/Richard-Harris-871b21a9-0f5f-4bc8-9a99-8ace550d9903/) tackles the problem of cartogram readability head on, suggesting that while rescaling by population (or whatever other attribute) is intellectually satisfying, the problem of the unreadability of a conventional map is not fixed by making a cartogram that is unreadable in a different way. One idea is to limit the rescaling that happens to only the smallest map areas&mdash;the ones we can't see. If say everything under 1000 sq.km is invisible, then we can do something like this:
+
+[^old-r]: Also several generations of R ago.
+
+```{r}
+#| label: cartogram-rescaling-small-areas
+carto_by_urban <- election |>
+  filter(type != "Māori") |>
+  mutate(
+    make_urban_visible = if_else(area < 1000, 1000, area)
+  ) |>
+  cartogram_cont("make_urban_visible")
+```
+
+That cartogram looks like this
+
+```{r}
+#| label: fig-cartogram-map-by-urban-areas
+#| fig-cap: A cartogram of the election result based on only expanding the area of polygons under 1000 sq.km.
+#| fig-width: 6
+#| fig-height: 8
+#| code-fold: true
+ggplot(carto_by_urban) +
+  geom_sf(aes(fill = Winner), colour = "white", lwd = 0.1) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  theme_void()
+```
+
+Well... OK. That's less awful, I guess, although it has the general effect of making urban areas seems like nasty growths grafted onto New Zealand. In any case, I'm still not happy.
+
+Delving a bit deeper into [Rich's post](https://rstudio-pubs-static.s3.amazonaws.com/342278_51068843182b41ad9e00dfcc35e65247.html), he proposes an approach he calls _hexograms_. This involves using hex bins as a way to adaptively modify the areas of the map that need enlarging, so that one hexagon will fit in each spatial unit of interest. Having made enough adjustments to the map to accomplish that, each spatial unit gets a single hexagon for symbolisation purposes. With a little bit of modification, I was able to get [his ancient code](https://github.com/profrichharris/Rhexogram/blob/master/functions.R) to run.
+
+```{r}
+#| label: hexogram-generation
+source("functions.R") # source lightly modified from original
+
+hexogram <- hexogram(as(election |> filter(type == "General"), "Spatial"), 25)
+
+carto <- hexogram[[1]] |>
+  st_as_sf() |>
+  st_set_crs(2193)
+
+hexes <- hexogram[[2]] |>
+  st_as_sf() |>
+  bind_cols(carto |> st_drop_geometry()) |>
+  st_as_sf() |>
+  st_set_crs(2193)
+
+hex_xy <- hexes |>
+  st_centroid() |>
+  st_coordinates() |>
+  as.data.frame() |>
+  bind_cols(hexes |> st_drop_geometry())
+```
+
+As I mentioned, this code is old in internet years, and it's not especially easy to figure out how to cleanly convert it to work more smoothly. Indeed, it's a wonder it works at all. But let's have a look:
+
+```{r}
+#| label: fig-hexogram-cartogram
+#| fig-cap: A hexogram of the election results.
+#| fig-width: 10
+#| fig-height: 10
+#| code-fold: true
+ggplot() +
+  geom_sf(data = carto, fill = "lightgrey") +
+  geom_sf(
+    data = hexes,
+    aes(fill = Winner), colour = "black", lwd = 0.1
+  ) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  geom_text_repel(data = hex_xy, aes(label = electorate, x = X, y = Y)) +
+  theme_void()
+```
+
+I've labelled the map, subject to `geom_text_repel`'s somewhat clunky capabilities. I guess this could work OK with a fair bit more work to clean things up. To my tiling-obsessive eye the biggest issue is that the underlying hexbinning function from the [`fMultivar`](https://cran.r-project.org/web/packages/fMultivar/index.html) package doesn't make regular hexagons, but ones that seem to be stretched by the aspect ratio of the underlying data. In Rich's [post on this idea](https://rstudio-pubs-static.s3.amazonaws.com/342278_51068843182b41ad9e00dfcc35e65247.html) he happens to have used a data set with a more or less square aspect ratio and so the hexagons come out regular. Not so here, where New Zealand's long skinniness defeats us.
+
+Nevertheless, an idea perhaps worth reviving.[^rich-harris]
+
+[^rich-harris]: I've reached out to Rich to see if he has any interest...
+
+### For the love of hexagons
+The appearance of hexagons, even ugly stretched out ones, naturally leads to the notion of hex-based cartograms. [_The Spinoff_'s maps of the election](https://thespinoff.co.nz) offer up an example of the genre. With a bit of effort I was able to make their SVG hex map into a geopackage, and so here's what we get using that base map. This time, rather than map the electorate winners (after all that's not the only dimension to this election), I'm showing the Labour and National party shares of the party vote by electorate.
+
+[^svg-to-gpkg]: If you are interested, use the browser's developer tools to extract the SVG, read it into Inkscape, convert to DXF and upload to an online DXF to GPKG converter. Easy! Oh, yeah, then you have to label the polygons in a GIS.
+
+```{r}
+#| label: make-hex-cartogram-1
+#| code-fold: true
+#| output: false
+#| message: false
+#| warning: false
+hex_election <- st_read("spinoff-hex-map-final-results.gpkg")
+
+lab_hex <- ggplot(hex_election) +
+  geom_sf(
+    aes(fill = Labour_party),
+    colour = "black", lwd = 0.1
+  ) +
+  scale_fill_continuous_c4a_seq(
+    palette = "brewer.reds",
+    name = "% vote Labour"
+  ) +
+  theme_void()
+
+nat_hex <- ggplot(hex_election) +
+  geom_sf(
+    aes(fill = National_party),
+    colour = "black", lwd = 0.1
+  ) +
+  scale_fill_continuous_c4a_seq(
+    palette = "brewer.blues",
+    name = "% vote National"
+  ) +
+  theme_void()
+```
+
+```{r}
+#| label: fig-hex-cartogram-1
+#| fig-cap: The Labour and National party votes mapped by electorate using the Spinoff's hex cartogram base map.
+#| fig-width: 8
+#| fig-height: 5
+#| code-fold: true
+lab_hex | nat_hex
+```
+
+Each electorate is a five hexagon [_polyhex_](https://en.wikipedia.org/wiki/Polyhex) and the overall effect is quite pleasing. There's a problem though. If you're thinking that how the shapes of New Zealand's two islands have been preserved is too good to be true, that's because it is (at least for me). The easiest way to get a handle on this is to draw Auckland on the maps.
+
+```{r}
+#| label: make-hex-cartogram-2
+#| code-fold: true
+auckland <- hex_election |>
+  filter(auckland) |>
+  st_union()
+
+grn_hex <- ggplot(hex_election) +
+  geom_sf(
+    aes(fill = Green_party),
+    colour = "black", lwd = 0.1
+  ) +
+  scale_fill_continuous_c4a_seq(
+    palette = "brewer.greens",
+    name = "% vote Green"
+  ) +
+  geom_sf(data = auckland, fill = NA, colour = "black", lwd = 1) +
+  theme_void()
+
+act_hex <- ggplot(hex_election) +
+  geom_sf(
+    aes(fill = National_party),
+    colour = "black", lwd = 0.1
+  ) +
+  scale_fill_continuous_c4a_seq(
+    palette = "-hcl.heat2",
+    name = "% vote ACT"
+  ) +
+  geom_sf(data = auckland, fill = NA, colour = "black", lwd = 1) +
+  theme_void()
+```
+
+```{r}
+#| label: fig-hex-cartogram-2
+#| fig-cap: The Green and ACT party votes mapped by electorate using the hex cartogram base map with Auckland outlined in black.
+#| fig-width: 8
+#| fig-height: 5
+#| code-fold: true
+grn_hex | act_hex
+```
+
+So the pleasing shape has been accomplished by simply accepting that overall shape, divvying it up into the requisite number of hexagons, and then jigsawing the thing together in whatever way works. The net result is that Auckland central in this map is now where the Coromandel peninsula appears to be.[^coromandel]. Referring back to the map of the Labour party vote, it would be easy to come away with the impression that Labour did surprisingly well in the North Island's central high country, where in fact those three electorates with high Labour voting are its traditional south Auckland strongholds.
+
+In sum, it's a pretty looking map, but it's not hard to come away from it with a quite misleading impression of the geography.
+
+[^coromandel]: Locals would argue that in the summer the Coromandel peninsula is exactly where most of Auckland appears to be, but that's another issue.
+
+## Now for something completely different
+I came to this post, _naturally_, with a plan to use my [`weavingspace`](https://github.com/DOSull/weavingspace) tools for making multivariate tiled maps. I have [some previous in this regard](https://geospatialstuff.com/30-day-maps-2023/maps/21-raster.html), although that was in the much more restricted context of part of Auckland, not the national map. 
+
+This time around, my plan was to position tiling-based icons, one per electorate, that would show both party and candidate votes for the six parties that were competitive in the general electorates. Something like this:
+
+```{r}
+#| label: fig-mockup-of-tiling-idea
+#| fig-cap: A mockup of the idea for a tile-based icon showing party and candidate votes for six parties.
+#| fig-width: 6
+#| fig-height: 2
+df <- expand_grid(x = 1:6, y = 1:2) |>
+  mutate(
+    party = rep(parties[2:7], each = 2),
+    vote = runif(12)
+  )
+
+ggplot(df) +
+  geom_tile(aes(x = x, y = y, fill = party, alpha = vote)) +
+  scale_fill_manual(
+    breaks = parties, values = colours, name = "Party"
+  ) +
+  scale_alpha_identity() +
+  coord_equal() +
+  theme_void()
+```
+
+My thought was that the upper row might be the party vote share, and the lower row the candidate vote share for each party, and that these icons might give some insight into how votes were 'split' in different parts of the country. Fitting such icons onto a map led to the cartogram journey in the previous couple of sections. The problem is that without stretching the geography an icon that fits an urban electorate is invisible at national scale in the rural electorates. With a bit more time to think about it Rich Harris's hexogram approach, applied to these icons might have some value, but the severe challenges of New Zealand's unevenly and highly concentrated population distribution remains.
+
+That got me thinking about another oddity of New Zealand's shape: it's long and narrow, [an idea also explored in the 2023 30 Day Map Challenge](https://geospatialstuff.com/30-day-maps-2023/maps/28-is-this-a-chart-or-a-map.html). As noted in that post, New Zealanders are generally very familiar with the north to south location of places, and so a north-south ordered list of electorates works quite well, if not as a map exactly, as a way to communicate spatial information effectively.
+
+And so... here's where that eventually led.
+
+```{r}
+#| label: make-data-for-final-map
+votes_percent <- election |>
+  st_drop_geometry() |>
+  mutate(ypos = ns_order)
+
+vp_grid <- votes_percent |>
+  select(-starts_with("Total")) |>
+  pivot_longer(
+    cols = TPM_candidate:ACT_party,
+    values_to = "%Vote",
+    names_to = c("Party", "Candidate"), names_sep = "_"
+  ) |>
+  mutate(
+    xpos = rep(c(seq(1, 13, 2), seq(2, 14, 2)), 71) +
+      if_else(group != "Te Ika-a-Māui", 24, 0),
+    ypos = ypos +
+      if_else(group == "Te Waipounamu", 49,
+        if_else(group == "Māori", -26, 0)
+      )
+  )
+
+electorate_names <- vp_grid |>
+  select(electorate, ypos, xpos) |>
+  group_by(electorate) |>
+  summarise(xpos = min(xpos) - 1, ypos = mean(ypos))
+```
+
+Manhandling the data like this is a bit of a hack. Using `geom_tile` to fake a spreadsheet is probably not a great idea. A more polished approach would be based on a function to plot subsets of the data according to this scheme, and then use `patchwork` to lay things out. But really, this is a mockup, and it will do for now.
+
+I hand-edited the `ns_order` attribute of the `elections` dataset in QGIS by 'walking' up the country starting from Invercargill and winding up in Northland, so those values are not strictly south to north based on (say) polygon centroids. I left a gap in the numbers for Cook Strait between the islands, and hand-edited the Māori electorates to form their own group. That's the basis for the vertical `ypos` of each value. The `xpos` is based on knowing the sequence of party names both in the data, and in the `parties` factor created near the top of this notebook.
+
+With the data mocked up, plotting is simple enough, although labelling is a bit fiddly...
+
+```{r}
+#| label: fig-final-data-display
+#| fig-cap: A visualization of the candidate and party votes by electorate for all seven of the major parties.
+#| fig-width: 10
+#| fig-height: 9
+#| code-fold: true
+ggplot() +
+  geom_tile(
+    data = vp_grid,
+    aes(x = xpos, y = ypos, fill = Party, alpha = `%Vote`)
+  ) +
+  scale_alpha_binned(breaks = c(0, 2, 4, 8, 15, 30, 45, 60)) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  geom_text(
+    data = electorate_names,
+    aes(label = electorate, y = ypos, x = xpos), hjust = 1
+  ) +
+  annotate("text",
+    x = c(0, 24, 24) + 7.5,
+    y = c(67, 67, 48) + 0.25,
+    hjust = 0.5, size = 4.5,
+    label = c(
+      "Te Ika-a-Māui - North Island",
+      "Te Waipounamu - South Island",
+      "Māori Electorates"
+    )
+  ) +
+  annotate("text",
+    x = c(seq(1, 13, 2) + .5, seq(25, 37, 2) + .5), y = rep(66, 14),
+    hjust = 0.5, size = 3.5, fontface = 3,
+    label = rep(c("TPM", "Grn", "Lab", "Opp", "NZF", "Nat", "ACT"), 2)
+  ) +
+  annotate("text",
+    x = 18, y = 23,
+    label = str_flatten(c(
+      "Intensity of colour in box indicates % vote:",
+      "   left-hand box is the Candidate Vote",
+      "   right-hand box is the Party Vote."
+    ), collapse = "\n"),
+    hjust = 0, size = 3.5
+  ) +
+  annotate("rect",
+    xmin = 0.5, xmax = 14.5, ymin = 41.5, ymax = 61.5,
+    fill = NA, colour = "black"
+  ) +
+  coord_equal(xlim = c(-8, 38)) +
+  guides(alpha = guide_legend(order = 1), fill = guide_legend(order = 2)) +
+  theme_void() +
+  theme(
+    legend.direction = "horizontal",
+    legend.byrow = TRUE,
+    legend.position = "inside",
+    legend.position.inside = c(0.75, 0.26)
+  )
+```
+
+What, if anything, can we see here? Useful orientation is outlined area which is Auckland, and the deep reds of South Auckland, Ōtāhuhu, Māngere, and Manurewa. 
+
+Perhaps the first thing to note, without wishing to defend either of the Labour or National parties, is that while their support is historically low, outside of a few particular locations (the Māori electorates, Auckland Central, and the two Wellington electorates) they remain clearly much stronger than any of the minor parties alone, with vote shares generally three to four times greater than any individual minor party. Of course, size isn't everything. Opportunity, almost invisible in this visualization, holds the balance of power, because it's in the centre and potentially able to combine with either side.
+
+Those deep reds in south Auckland, which are by far the largest vote shares of any party anywhere tell us something about the degree to which Labour's support is spatially concentrated. That's why National is able to win many electorate races. Although National has a lower overall share of the vote, the National party's support is much more widely and evenly spread, with strength through much of the South Island, and most of the North Island, apart from Wellington, and central and south Auckland.
+
+As for candidate votes and party votes going in different directions, it's clear that candidate votes for the Māori party in the Māori electorates were much higher than the party votes for that party. The beneficiaries are clearly the Green and Labour parties in those cases.
+
+Meanwhile, the party votes for both New Zealand First and ACT are generally higher than their candidate votes, although it's not especially easy to see this given that the percentages are low anyway. The same is also true of the Green and Opportunity party voting. This is entirely rational behaviour: you may favour one of the smaller parties for its policies, but knowing that its candidate for an electorate seat has no chance of winning, you vote for the candidate of one of the two major parties in that race. M aybe not 'rational' exactly, but certainly understandable: people like to back winners.
+
+The question currently at the centre of political conversations in New Zealand (other than, "when will there be a new government?") is whether this tendency is stronger at one end of the political spectrum than the other. An equally relevant question is if, when voters cast their candidate and party votes for different parties, they consistently vote for the same 'team'. It is hard to imagine ACT voters not casting their candidate vote for the National party (ACT is a hard right 'libertarian' party). On the other hand New Zealand First voters support a party that not long ago was in coalition with a Labour government, and some of whose policies are far from 'conservative', even if on social policy they are decidedly conservative.
+
+As I said in the title of this post: mapping New Zealand elections is hard.
