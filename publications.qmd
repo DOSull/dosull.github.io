@@ -37,7 +37,9 @@ Miller JA, **D O’Sullivan** and Wiegand N eds. 2016. *Geographic Information S
 **O’Sullivan D** and DJ Unwin. 2003. *Geographic Information Analysis* (Wiley: Hoboken, NJ).
 
 ## In refereed journals
-**O’Sullivan D** and FJ Morgan. 2026. Modeling potential environmental impacts of science activity in Antarctica. _Transactions in GIS_ **30**(5), e70369. doi: [10.1111/tgis.70369](https://doi.org/10.1111/tgis.70369).
+Chaves LF, JR Loaiza, HOD López, GZ Laporta, EHT Bui, LA Hurtado, JO López, MR Rojas, IV Roldán, KL Bennett, RS Hernández, A Whiteman, GA Eskildsen, RM Rodríguez, GL Hamer, **D O’Sullivan**, and LR Bergmann. 2026. Syndemic Geographies: Learning from COVID-19 and Vector-Borne Diseases in the Americas. _ISPRS International Journal of Geo-Information_. **15** 561.doi: [10.3390/ijgi15120561](https://dx.doi.org/10.3390/ijgi15120561).
+
+**O’Sullivan D** and FJ Morgan. 2026. Modeling potential environmental impacts of science activity in Antarctica. _Transactions in GIS_ **30**(5), e70369. doi: [10.1111/tgis.70369](https://dx.doi.org/10.1111/tgis.70369).
 
 **O'Sullivan D** and L Bergmann. 2026. Using MapWeaver to make tiled and woven maps of multivariate thematic data. _Cartographic Perspectives_ **108**. doi: [10.14714/CP108.2109](https://dx.doi.org/10.14714/CP108.2109).
 
