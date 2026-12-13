@@ -240,7 +240,7 @@ Nevertheless, an idea perhaps worth reviving.[^rich-harris]
 [^rich-harris]: I've reached out to Rich to see if he has any interest...
 
 ### For the love of hexagons
-The appearance of hexagons, even ugly stretched out ones, naturally leads to the notion of hex-based cartograms. [_The Spinoff_'s maps of the election](https://thespinoff.co.nz) offer up an example of the genre. With a bit of effort I was able to make their SVG hex map into a geopackage, and so here's what we get using that base map. This time, rather than map the electorate winners (after all that's not the only dimension to this election), I'm showing the Labour and National party shares of the party vote by electorate.
+The appearance of hexagons, even ugly stretched out ones, naturally leads to the notion of hex-based cartograms. [_The Spinoff_'s maps of the election](https://thespinoff.co.nz) offer up an example of the genre. With a bit of effort I was able to make their SVG hex map into a geopackage,[^svg-to-gpkg] and so here's what we get using that base map. This time, rather than map the electorate winners (after all that's not the only dimension to this election), I'm showing the Labour and National party shares of the party vote by electorate.
 
 [^svg-to-gpkg]: If you are interested, use the browser's developer tools to extract the SVG, read it into Inkscape, convert to DXF and upload to an online DXF to GPKG converter. Easy! Oh, yeah, then you have to label the polygons in a GIS.
 
@@ -327,7 +327,7 @@ act_hex <- ggplot(hex_election) +
 grn_hex | act_hex
 ```
 
-So the pleasing shape has been accomplished by simply accepting that overall shape, divvying it up into the requisite number of hexagons, and then jigsawing the thing together in whatever way works. The net result is that Auckland central in this map is now where the Coromandel peninsula appears to be.[^coromandel]. Referring back to the map of the Labour party vote, it would be easy to come away with the impression that Labour did surprisingly well in the North Island's central high country, where in fact those three electorates with high Labour voting are its traditional south Auckland strongholds.
+So the pleasing shape has been accomplished by simply accepting that overall shape, divvying it up into the requisite number of hexagons, and then jigsawing the thing together in whatever way works. The net result is that Auckland central in this map is now where the Coromandel peninsula appears to be.[^coromandel] Referring back to the map of the Labour party vote, it would be easy to come away with the impression that Labour did surprisingly well in the North Island's central high country, where in fact those three electorates with high Labour voting are its traditional south Auckland strongholds.
 
 In sum, it's a pretty looking map, but it's not hard to come away from it with a quite misleading impression of the geography.
 
