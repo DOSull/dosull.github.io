@@ -27,7 +27,7 @@ image: fig-hex-map-1.png
 
 This brief post revisits Rich Harris's [_hexograms_](https://rpubs.com/profrichharris/hexograms) idea that I mentioned in passing in my [previous post](../11/index.qmd). Turns out that there is a more recent implementation of the approach [here](https://profrichharris.github.io/MandM/gwstats.html#using-a-hexogram)[^1], which doesn't require obscurities such as [`fMultivar`](https://cran.r-project.org/web/packages/fMultivar/index.html)[^2] or [`RANN`](https://cran.r-project.org/web/packages/RANN/index.html), and furthermore is written to work with `sf` rather than the now mostly deprecated `sp`.
 
-Anyway, I got to playing around with this, and had a moment of clarity, such that, at least in the New Zealand election results mapping case at least, I don't think we even need to deploy a disorienting and uglifying cartogram step in the process.
+Anyway, I got to playing around with this, and had a moment of clarity, such that, at least in the New Zealand election results mapping case, I don't think we even need to deploy a disorienting and uglifying cartogram step in the process.
 
 [^1]: Part of a very useful introduction to ['Mapping and Modelling Geographic Data in R'](https://profrichharris.github.io/MandM/) which Rich has made freely accessible to all.
 
@@ -56,7 +56,7 @@ parties <- c(
 
 colours <- c(
   "forestgreen", "red2",
-  "dodgerblue3", "magenta2"
+  "dodgerblue3", "magenta"
 )
 
 carto1 <- election %>%
@@ -74,7 +74,7 @@ carto2 <- election %>%
 ```
 
 ## To recap
-Quickly recapping, mapping New Zealand election data (most countries' election data) is challenging because most voters live in urban settings and when conventionally mapped, the results in those regions tend be visually swamped, or rendered near invisible, because cities are just so damn small, and yet most of the voters live there. Cartograms where areas are rescaled by population (or registered voters, or actual counted votes) have been widely used as a remedy for this problem, but often result in maps that are disorienting at best, and impossible to read at worst. As an added bonus, the most widely applied style of cartogram is often ugly:
+In brief, mapping New Zealand election data (most countries' election data) is challenging because most voters live in urban settings and when conventionally mapped, the results in those regions tend be visually swamped, or rendered near invisible, because cities are just so damn small, and yet most of the voters live there. Cartograms where areas are rescaled by population (or registered voters, or actual counted votes) have been widely used as a remedy for this problem, but often result in maps that are disorienting at best, and impossible to read at worst. As an added bonus, the most widely applied style of cartogram is often ugly:
 
 ```{r}
 #| label: fig-map-and-cartogram
@@ -125,11 +125,11 @@ The hexogram approach is to replace regions that are expanded in the cartogram w
 This is fine, although the gaps between the hexagons and the retained cartogram areas are a little bit unsightly. Perhaps some fiddling with the chosen size of hexagon would reduce this effect. Overall though, I don't especially like this presentation. The gaps bother me more than they perhaps should. Indeed I like that feature in some of the examples in the original blog post about the approach. Here again, perhaps the long skinny shape of New Zealand, and the fact that in some places the country is only two or three electorates across is producing visual artifacts that don't arise in settings where more spatial units are being mapped.
 
 ## Moving on
-But here's the thing: I think we can skip the cartogram step entirely, and take advantage of Rich's nifty trick for placing the hexagons to get a pure hexagon-based symbolisation overlaid on a conventional map.
+But here's the thing: I think we can skip the cartogram step entirely, and take advantage of Rich Harris's nifty trick for placing the hexagons to get a pure hexagon-based symbolisation overlaid on a conventional map.
 
-Here's the code, which is just one of the functions from Rich's code. This uses a linear programming solution to the transportation problem (`lp.transport`) to determine where to place hexagons in overcrowded parts of the map so that they are somewhere near where they should be.[^3]
+Here's the code, which requires only one of Rich's functions. This uses a linear programming solution to the transportation problem (`lp.transport`) to determine where to place hexagons in overcrowded parts of the map so that they are somewhere near where they should be.[^3]
 
-[^3]: To be absolutely clear: this is Rich's nifty trick that I am referring to.
+[^3]: To be absolutely clear: this is the 'nifty trick' of Rich's that I am referring to.
 
 ```{r}
 #| label: grid-data-function
