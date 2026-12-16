@@ -10,7 +10,20 @@
 <atom:link href="https://geospatialstuff.com/blog.xml" rel="self" type="application/rss+xml"/>
 <description>All manner of geospatial stuff</description>
 <generator>quarto-1.10.19</generator>
-<lastBuildDate>Thu, 10 Dec 2026 11:00:00 GMT</lastBuildDate>
+<lastBuildDate>Tue, 15 Dec 2026 11:00:00 GMT</lastBuildDate>
+<item>
+  <title>Hexograms revisited</title>
+  <dc:creator>David O&#39;Sullivan</dc:creator>
+  <link>https://geospatialstuff.com/posts/2026/12/16/</link>
+  <description><![CDATA[ A much simpler take on hexograms: no cartogram required! ]]></description>
+  <category>R</category>
+  <category>tutorial</category>
+  <category>maps</category>
+  <category>visualization</category>
+  <guid>https://geospatialstuff.com/posts/2026/12/16/</guid>
+  <pubDate>Tue, 15 Dec 2026 11:00:00 GMT</pubDate>
+  <media:content url="https://geospatialstuff.com/posts/2026/12/16/fig-hex-map-1.png" medium="image" type="image/png" height="144" width="144"/>
+</item>
 <item>
   <title>And you thought mapping US presidential elections was hard</title>
   <dc:creator>David O&#39;Sullivan</dc:creator>
@@ -245,17 +258,6 @@
   <category>geographic information analysis</category>
   <guid>https://geospatialstuff.com/posts/2025/11/14/gia-chapter-2A-spatial-autocorrelation/</guid>
   <pubDate>Thu, 13 Nov 2025 11:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>30 Day Map Challenge 2025</title>
-  <dc:creator>David O&#39;Sullivan</dc:creator>
-  <link>https://geospatialstuff.com/posts/2025/11/09/origami-terrain-30-day-maps-2025-day-9/</link>
-  <description><![CDATA[ It’s hard to avoid digital completely, so I don’t know if this counts, but the final result is hand folded (more like pinched) so I’m going to say that it does. ]]></description>
-  <category>30 day maps</category>
-  <category>origami</category>
-  <category>cartography</category>
-  <guid>https://geospatialstuff.com/posts/2025/11/09/origami-terrain-30-day-maps-2025-day-9/</guid>
-  <pubDate>Sat, 08 Nov 2025 11:00:00 GMT</pubDate>
 </item>
 </channel>
 </rss>

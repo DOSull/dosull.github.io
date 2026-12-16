@@ -1,0 +1,251 @@
+---
+title: "Hexograms revisited"
+subtitle: "Because who doesn't love hexagons?"
+description: "A much simpler take on hexograms: no cartogram required!"
+from: markdown + emoji
+author: "David O'Sullivan"
+toc: true
+lightbox: 
+  match: auto
+code-fold: show
+code-annotations: hover
+categories:
+  - R
+  - tutorial
+  - maps
+  - visualization
+execute: 
+  cache: true
+  freeze: auto
+knitr: 
+  opts_chunk:
+    warning: false
+    message: false
+date: 12-16-2026
+image: fig-hex-map-1.png
+---
+
+This brief post revisits Rich Harris's [_hexograms_](https://rpubs.com/profrichharris/hexograms) idea that I mentioned in passing in my [previous post](../11/index.qmd). Turns out that there is a more recent implementation of the approach [here](https://profrichharris.github.io/MandM/gwstats.html#using-a-hexogram)[^1], which doesn't require obscurities such as [`fMultivar`](https://cran.r-project.org/web/packages/fMultivar/index.html)[^2] or [`RANN`](https://cran.r-project.org/web/packages/RANN/index.html), and furthermore is written to work with `sf` rather than the now mostly deprecated `sp`.
+
+Anyway, I got to playing around with this, and had a moment of clarity, such that, at least in the New Zealand election results mapping case at least, I don't think we even need to deploy a disorienting and uglifying cartogram step in the process.
+
+[^1]: Part of a very useful introduction to ['Mapping and Modelling Geographic Data in R'](https://profrichharris.github.io/MandM/) which Rich has made freely accessible to all.
+
+[^2]: Obscure to geographers, that is. I expect it's every day stuff for finance types.
+
+```{r}
+#| label: imports-and-setup
+#| code-fold: true
+#| output: false
+library(dplyr)
+library(sf)
+library(ggplot2)
+library(ggrepel)
+library(ggiraph)
+library(patchwork)
+library(cols4all)
+library(cartogram)
+library(lpSolve)
+
+election <- st_read("election.gpkg")
+
+parties <- c(
+  "Green", "Labour",
+  "National", "ACT"
+)
+
+colours <- c(
+  "forestgreen", "red2",
+  "dodgerblue3", "magenta2"
+)
+
+carto1 <- election %>%
+  cartogram_cont(
+    "voters",
+    maxSizeError = 1.1, prepare = "none"
+  )
+
+carto2 <- election %>%
+  mutate(scale_by = units::drop_units(sqrt(st_area(.)))) |>
+  cartogram_cont(
+    "scale_by",
+    maxSizeError = 1.1, prepare = "none"
+  )
+```
+
+## To recap
+Quickly recapping, mapping New Zealand election data (most countries' election data) is challenging because most voters live in urban settings and when conventionally mapped, the results in those regions tend be visually swamped, or rendered near invisible, because cities are just so damn small, and yet most of the voters live there. Cartograms where areas are rescaled by population (or registered voters, or actual counted votes) have been widely used as a remedy for this problem, but often result in maps that are disorienting at best, and impossible to read at worst. As an added bonus, the most widely applied style of cartogram is often ugly:
+
+```{r}
+#| label: fig-map-and-cartogram
+#| fig-cap: A conventional map and two cartograms, one by total voters, one by the square root of electorate areas.
+#| fig-width: 12
+#| fig-height: 7
+#| code-fold: true
+map <- ggplot() +
+  geom_sf(
+    data = election,
+    aes(fill = Winner), colour = "white", lwd = 0.2
+  ) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  ggtitle("Conventional map") +
+  theme_void()
+
+cartogram1 <- ggplot() +
+  geom_sf(
+    data = carto1,
+    aes(fill = Winner), colour = "white", lwd = 0.2
+  ) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  ggtitle("Cartogram by voters") +
+  theme_void()
+
+cartogram2 <- ggplot() +
+  geom_sf(
+    data = carto2,
+    aes(fill = Winner), colour = "white", lwd = 0.2
+  ) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  ggtitle("Cartogram by √Area") +
+  theme_void()
+
+(map | cartogram1 | cartogram2) +
+  plot_layout(guides = "collect")
+```
+
+The 'pure' cartogram here in the middle (scaled by the number of voters) is (in my view) not only unreadable, but ugly, and the more conservative one on the right while more readable has the effect of making urban areas look like unsightly growths, without really addressing the colour imbalance problem: it still looks like a thumping victory for the blue team. In terms of the electorate seats won, it kind of was a thumping victory, but not as thumping as this map implies.
+
+## Combined hexagons and cartogram
+The hexogram approach is to replace regions that are expanded in the cartogram with hexagonal tiles. In the newer code for doing this, tiled regions of hexagons are spliced into spaces opened up to accommodate them by the cartogram process. This is done only where a conventional map would make it difficult or impossible to see the original mapped areas. Here's an example based on the second cartogram above.[^5] 
+
+[^5]: You'll have to use [Rich's code](https://profrichharris.github.io/MandM/gwstats.html#using-a-hexogram) to produce this.
+
+![An example 'combined' hexogram, as produced by the original code.](hexogram.png){#fig-hexogram-example}
+
+This is fine, although the gaps between the hexagons and the retained cartogram areas are a little bit unsightly. Perhaps some fiddling with the chosen size of hexagon would reduce this effect. Overall though, I don't especially like this presentation. The gaps bother me more than they perhaps should. Indeed I like that feature in some of the examples in the original blog post about the approach. Here again, perhaps the long skinny shape of New Zealand, and the fact that in some places the country is only two or three electorates across is producing visual artifacts that don't arise in settings where more spatial units are being mapped.
+
+## Moving on
+But here's the thing: I think we can skip the cartogram step entirely, and take advantage of Rich's nifty trick for placing the hexagons to get a pure hexagon-based symbolisation overlaid on a conventional map.
+
+Here's the code, which is just one of the functions from Rich's code. This uses a linear programming solution to the transportation problem (`lp.transport`) to determine where to place hexagons in overcrowded parts of the map so that they are somewhere near where they should be.[^3]
+
+[^3]: To be absolutely clear: this is Rich's nifty trick that I am referring to.
+
+```{r}
+#| label: grid-data-function
+grid_data <- function(polygons, hexes, k = 2) {
+  pts <- st_centroid(st_geometry(polygons))
+  hex_pts <- st_centroid(hexes)
+  n_pts <- length(pts)
+  n_hexes <- length(hex_pts)
+  cost_matrix <- st_distance(hex_pts, pts)^k
+  optimisation <- lp.transport(
+    cost_matrix, "min",
+    row.signs = rep("<=", n_hexes), row.rhs = rep(1, n_hexes),
+    col.signs = rep("=", n_pts), col.rhs = rep(1, n_pts)
+  )$solution
+  mch <- which(optimisation == 1, arr.ind = TRUE)[, 1]
+  cbind(
+    st_sf(hexes[mch, ]),
+    polygons |> st_drop_geometry()
+  )
+}
+```
+
+We make a hex grid using `sf::st_make_grid`,[^6] and specify the size of the hexagons we want in map units (here 35km). Then run the hex grid and source data through the `grid_data` function.
+
+[^6]: Or a square grid if you prefer. Other tilings are available... 
+
+```{r}
+#| label: make-grid-and-hex-map
+grid <- election |>
+  st_make_grid(cellsize = 35000, square = FALSE)
+electorates_grid <- grid_data(election, grid)
+```
+
+And here's the result.
+
+```{r}
+#| label: fig-hex-map
+#| code-fold: true
+#| fig-cap: A hex grid map of the election results.
+#| fig-width: 7
+#| fig-height: 7
+ggplot() +
+  geom_sf(
+    data = election, fill = "lightgrey",
+    colour = "white", lwd = 0.2
+  ) +
+  geom_sf(
+    data = electorates_grid,
+    aes(fill = Winner),
+    colour = "white", lwd = 0.2
+  ) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  theme_void()
+```
+
+
+### What place is this hexagon?
+Of course, it's tricky to tell which hexagon is supposed to be which, so we can add some labels using [`ggrepel`](https://ggrepel.slowkow.com/).
+
+```{r}
+#| label: fig-labelled-hex-map
+#| fig-cap: A labelled hex grid map of the election results.
+#| fig-width: 7
+#| fig-height: 7
+#| code-fold: true
+labels <- electorates_grid |>
+  st_centroid() |>
+  st_coordinates() |>
+  bind_cols(electorates_grid |> select(electorate))
+
+ggplot() +
+  geom_sf(
+    data = election, fill = "lightgrey",
+    colour = "white", lwd = 0.2
+  ) +
+  geom_sf(
+    data = electorates_grid,
+    aes(fill = Winner),
+    colour = "white", lwd = 0.2
+  ) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  geom_text_repel(
+    data = labels, aes(x = X, y = Y, label = electorate),
+    size = 2.5, force = 0.5, force_pull = 2, box.padding = 0.1
+  ) +
+  theme_void()
+```
+
+The labels are pretty crowded (not to mention rather small). Maybe a better answer is an interactive map with tooltips, which is easily made using [`ggiraph`](https://davidgohel.github.io/ggiraph/).
+
+```{r}
+#| label: fig-interactive-hex-map
+#| fig-cap: An interactive hex grid map of the election results.
+#| fig-width: 7
+#| fig-height: 7
+#| code-fold: true
+hexogram <- ggplot() +
+  geom_sf(
+    data = election, fill = "lightgrey",
+    colour = "white", lwd = 0.2
+  ) +
+  geom_sf_interactive(
+    data = electorates_grid,
+    aes(fill = Winner, tooltip = electorate),
+    colour = "white", lwd = 0.1
+  ) +
+  scale_fill_manual(breaks = parties, values = colours) +
+  guides(fill = guide_legend_interactive()) +
+  theme_void()
+
+girafe(ggobj = hexogram)
+```
+
+## Final thoughts
+Of course, by emphasising the winning party in the electorate races in these maps, all of them distort the outcome. Team blue won more electorates, but was actually behind team read in party votes in this election. 
+
+Setting that issue to one side, there seems to me to be real promise in the hex grid based approach (it's easy to switch to a square grid if that is preferable for some reason[^4]), in mapping these kinds of area data. It's certainly a method that I will look at in future if I find myself reflexively reaching for a cartogram when facing a mapping challenge like this.
+
+[^4]: What little research exists in this area suggests that hex grids work better. See Langton SH and R Solymosi. 2021. Cartograms, hexograms and regular grids: Minimising misrepresentation in spatial data visualisations. _Environment and Planning B: Urban Analytics and City Science_ **48**(2) 348–357. doi: [10.1177/2399808319873923](https://dx.doi.org/10.1177/2399808319873923).
