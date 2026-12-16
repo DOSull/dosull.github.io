@@ -93,7 +93,7 @@ parties <- c(
 
 colours <- c(
   "firebrick4", "forestgreen", "red2", "turquoise3",
-  "black", "dodgerblue3", "magenta2"
+  "black", "dodgerblue3", "orange"
 )
 
 win_column <-
@@ -114,9 +114,7 @@ ggplot(election) +
   theme_void()
 ```
 
-And there you have it. One of the critical bug-bears of election mapping: parties with voter bases concentrated in urban areas barely show up in the map. The issue is not as pronounced in the large Māori electorates, although even there, it's not easy to tell that Te Pāti Māori won five of the seven seats. Meanwhile, in the general electorates, you'd have a hard time telling that the Green or ACT parties won any (three and one, respectively), while all but three or four of Labour's 22 wins are barely visible.[^act-colour]
-
-[^act-colour]: The ACT party's 'traditional' colour has been yellow, but their campaign materials this election were generally pink. I've gone with the latter because it shows up better in later figures than shades of yellow.
+And there you have it. One of the critical bug-bears of election mapping: parties with voter bases concentrated in urban areas barely show up in the map. The issue is not as pronounced in the large Māori electorates, although even there, it's not easy to tell that Te Pāti Māori won five of the seven seats. Meanwhile, in the general electorates, you'd have a hard time telling that the Green or ACT parties won any (three and one, respectively), while all but three or four of Labour's 22 wins are barely visible.
 
 ## We have an answer for this
 Right? We know how to fix this, don't we? [Cartograms](https://en.wikipedia.org/wiki/Cartogram), as made famous (or notorious) in US presidential mapping since around the time of Obama's first election in 2008. [Here's an example](https://www.viewsoftheworld.net/?p=5003), for the 2016 US Presidential election by [Benjamin Hennig](https://geoviews.net/#home).

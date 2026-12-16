@@ -1,40 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://geospatialstuff.com/blog.html</loc>
-    <lastmod>2025-10-22T20:46:59.384Z</lastmod>
+    <loc>https://geospatialstuff.com/posts/2025/07/10/hulls-tetrahedra/index.html</loc>
+    <lastmod>2026-12-16T11:28:50.041Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/presentations.html</loc>
-    <lastmod>2026-11-12T23:18:08.576Z</lastmod>
+    <loc>https://geospatialstuff.com/gia-support.html</loc>
+    <lastmod>2026-04-30T04:24:33.588Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/04-antarctica.html</loc>
-    <lastmod>2025-09-24T00:53:56.379Z</lastmod>
+    <loc>https://geospatialstuff.com/notebooks/2025-02-18-marimo.html</loc>
+    <lastmod>2025-07-07T02:11:58.467Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/01-1-wasp-control-model.html</loc>
-    <lastmod>2025-06-04T08:42:11.407Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio.html</loc>
+    <lastmod>2025-10-30T00:18:34.379Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/03-time-space-mapping.html</loc>
-    <lastmod>2026-02-06T08:05:10.859Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/00-0-spatial-covid-model.html</loc>
+    <lastmod>2025-05-20T08:45:41.611Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/00-weaving-and-tiling-maps.html</loc>
-    <lastmod>2026-04-15T09:17:15.716Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/00-1-nz-commute-viewer.html</loc>
+    <lastmod>2025-05-20T08:45:47.386Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/02-moving-the-middle.html</loc>
-    <lastmod>2025-05-20T08:46:09.123Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/00-2-30-day-maps.html</loc>
+    <lastmod>2025-06-13T08:41:11.718Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/training.html</loc>
-    <lastmod>2025-10-30T00:08:54.838Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/05-jev.html</loc>
+    <lastmod>2025-05-20T08:46:27.201Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/index.html</loc>
-    <lastmod>2026-01-21T02:11:06.470Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/01-oecd-rural-services.html</loc>
+    <lastmod>2025-05-20T08:46:03.585Z</lastmod>
+  </url>
+  <url>
+    <loc>https://geospatialstuff.com/publications.html</loc>
+    <lastmod>2026-12-13T23:16:34.363Z</lastmod>
   </url>
   <url>
     <loc>https://geospatialstuff.com/talks/2026-11-calgary-gis-day/index.html</loc>
@@ -67,6 +71,10 @@
   <url>
     <loc>https://geospatialstuff.com/posts/2021/10/20/random-even-points-on-the-globe/index.html</loc>
     <lastmod>2026-02-05T21:39:05.029Z</lastmod>
+  </url>
+  <url>
+    <loc>https://geospatialstuff.com/posts/2026/12/11/index.html</loc>
+    <lastmod>2026-12-16T11:45:03.987Z</lastmod>
   </url>
   <url>
     <loc>https://geospatialstuff.com/posts/2026/01/21/bivariate-choropleths/index.html</loc>
@@ -143,98 +151,6 @@
   <url>
     <loc>https://geospatialstuff.com/posts/2025/09/17/gia-chapter-1B-part-3A/index.html</loc>
     <lastmod>2026-02-06T08:07:41.570Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/07/07/projections-explorer/index.html</loc>
-    <lastmod>2026-02-16T04:05:19.075Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/10/14/gia-chapter-1B-part-3C/index.html</loc>
-    <lastmod>2026-02-06T07:00:26.967Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/10/27/xkcd-3122-interrupted-spheres/index.html</loc>
-    <lastmod>2026-03-18T23:33:43.121Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/10/04/barthelemy-boeing-and-co/index.html</loc>
-    <lastmod>2026-02-06T06:59:28.694Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/11/03b/hachures-30-day-maps-2025-day-2/index.html</loc>
-    <lastmod>2026-02-06T08:00:20.657Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/11/26/city-to-sea/index.html</loc>
-    <lastmod>2026-08-14T05:02:47.384Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/11/03a/gia-chapter-1B-part-4B/index.html</loc>
-    <lastmod>2026-02-06T07:54:10.167Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/05/16/xkcd-bad-projections-ranked/index.html</loc>
-    <lastmod>2026-03-30T01:50:49.683Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/04/30/setting-up-a-jupyter-hub/index.html</loc>
-    <lastmod>2026-04-15T09:17:52.801Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2022/08/03/spiral-folds/index.html</loc>
-    <lastmod>2026-02-06T04:08:25.333Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/contact.html</loc>
-    <lastmod>2026-11-25T19:51:02.058Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/gia-support.html</loc>
-    <lastmod>2026-04-30T04:24:33.588Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/books.html</loc>
-    <lastmod>2026-04-30T04:22:59.359Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2022/03/09/ok-covid-you-win/index.html</loc>
-    <lastmod>2026-02-06T04:08:58.034Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/03/09/mapweaver-beta/index.html</loc>
-    <lastmod>2026-04-15T09:17:44.481Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/05/02/tiles-and-glyphs/index.html</loc>
-    <lastmod>2026-04-15T09:18:02.411Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/05/22/python-meetup-talk/index.html</loc>
-    <lastmod>2026-04-15T09:18:12.220Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/11/18/tanaka-30-day-maps-2025-day-18/index.html</loc>
-    <lastmod>2026-08-14T02:40:54.905Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/11/09/origami-terrain-30-day-maps-2025-day-9/index.html</loc>
-    <lastmod>2026-02-06T08:08:28.098Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/11/14/gia-chapter-2A-spatial-autocorrelation/index.html</loc>
-    <lastmod>2026-02-06T07:15:15.231Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/10/05/gia-chapter-1B-part-3B/index.html</loc>
-    <lastmod>2026-04-15T09:18:18.165Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/10/23/gia-chapter-1B-part-4/index.html</loc>
-    <lastmod>2026-02-06T07:00:49.515Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2025/07/10/hulls-tetrahedra/index.html</loc>
-    <lastmod>2026-02-06T06:25:25.570Z</lastmod>
   </url>
   <url>
     <loc>https://geospatialstuff.com/posts/2025/07/30/counting-points-in-polygons/index.html</loc>
@@ -317,6 +233,10 @@
     <lastmod>2026-12-04T05:12:06.151Z</lastmod>
   </url>
   <url>
+    <loc>https://geospatialstuff.com/posts/2026/12/16/index.html</loc>
+    <lastmod>2026-12-16T11:43:21.011Z</lastmod>
+  </url>
+  <url>
     <loc>https://geospatialstuff.com/posts/2021/10/21/kde/index.html</loc>
     <lastmod>2026-02-05T21:44:02.326Z</lastmod>
   </url>
@@ -349,47 +269,35 @@
     <lastmod>2025-12-09T09:43:38.258Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/publications.html</loc>
-    <lastmod>2026-12-13T23:16:34.363Z</lastmod>
+    <loc>https://geospatialstuff.com/training.html</loc>
+    <lastmod>2025-10-30T00:08:54.838Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/01-oecd-rural-services.html</loc>
-    <lastmod>2025-05-20T08:46:03.585Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/02-moving-the-middle.html</loc>
+    <lastmod>2025-05-20T08:46:09.123Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/05-jev.html</loc>
-    <lastmod>2025-05-20T08:46:27.201Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/00-weaving-and-tiling-maps.html</loc>
+    <lastmod>2026-04-15T09:17:15.716Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/00-2-30-day-maps.html</loc>
-    <lastmod>2025-06-13T08:41:11.718Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/03-time-space-mapping.html</loc>
+    <lastmod>2026-02-06T08:05:10.859Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/00-1-nz-commute-viewer.html</loc>
-    <lastmod>2025-05-20T08:45:47.386Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/01-1-wasp-control-model.html</loc>
+    <lastmod>2025-06-04T08:42:11.407Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio/00-0-spatial-covid-model.html</loc>
-    <lastmod>2025-05-20T08:45:41.611Z</lastmod>
+    <loc>https://geospatialstuff.com/portfolio/04-antarctica.html</loc>
+    <lastmod>2025-09-24T00:53:56.379Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/portfolio.html</loc>
-    <lastmod>2025-10-30T00:18:34.379Z</lastmod>
+    <loc>https://geospatialstuff.com/presentations.html</loc>
+    <lastmod>2026-11-12T23:18:08.576Z</lastmod>
   </url>
   <url>
-    <loc>https://geospatialstuff.com/notebooks/2025-02-18-marimo.html</loc>
-    <lastmod>2025-07-07T02:11:58.467Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2026/12/11/index.html</loc>
-    <lastmod>2026-12-15T23:17:58.215Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2026/12/18/index.html</loc>
-    <lastmod>2026-12-16T00:08:00.666Z</lastmod>
-  </url>
-  <url>
-    <loc>https://geospatialstuff.com/posts/2026/12/16/index.html</loc>
-    <lastmod>2026-12-16T11:16:53.002Z</lastmod>
+    <loc>https://geospatialstuff.com/blog.html</loc>
+    <lastmod>2025-10-22T20:46:59.384Z</lastmod>
   </url>
 </urlset>

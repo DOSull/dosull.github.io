@@ -56,7 +56,7 @@ parties <- c(
 
 colours <- c(
   "forestgreen", "red2",
-  "dodgerblue3", "magenta"
+  "dodgerblue3", "orange"
 )
 
 carto1 <- election %>%
