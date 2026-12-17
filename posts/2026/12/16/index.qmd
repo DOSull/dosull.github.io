@@ -244,7 +244,7 @@ girafe(ggobj = hexogram)
 ```
 
 ## Final thoughts
-Of course, by emphasising the winning party in the electorate races in these maps, all of them distort the outcome. Team blue won more electorates, but was actually behind team read in party votes in this election. 
+Of course, by emphasising the winning party in the electorate races in these maps, all of them distort the outcome. Team blue won more electorates, but was actually behind team red in party votes in this election. 
 
 Setting that issue to one side, there seems to me to be real promise in the hex grid based approach (it's easy to switch to a square grid if that is preferable for some reason[^4]), in mapping these kinds of area data. It's certainly a method that I will look at in future if I find myself reflexively reaching for a cartogram when facing a mapping challenge like this.
 
